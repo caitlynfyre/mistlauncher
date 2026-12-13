@@ -56,13 +56,15 @@ fn key_of(p: &Path) -> String {
 }
 
 /// The folder holding saves\ under a fork's data folder: 7952987A, or the first child that has saves\.
+/// A build that was never started has neither: 7952987A is where the game will look, so a save can be put there.
 pub fn title_dir(data_dir: &str) -> Option<PathBuf> {
     let d = PathBuf::from(data_dir);
     let known = d.join("7952987A");
     if known.join("saves").is_dir() || known.is_dir() {
         return Some(known);
     }
-    fs::read_dir(&d).ok()?.flatten().map(|e| e.path()).find(|p| p.join("saves").is_dir())
+    let other = fs::read_dir(&d).ok().and_then(|r| r.flatten().map(|e| e.path()).find(|p| p.join("saves").is_dir()));
+    Some(other.unwrap_or(known))
 }
 
 fn mtime(m: &fs::Metadata) -> Option<i64> {
@@ -395,6 +397,23 @@ mod tests {
             let t = std::time::SystemTime::now() - std::time::Duration::from_secs(age_secs);
             fs::File::options().write(true).open(&p).unwrap().set_modified(t).unwrap();
         }
+    }
+
+    #[test]
+    fn a_build_never_started_gets_the_save() {
+        let root = std::env::temp_dir().join(format!("mist-fresh-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (played, one, two, data) = (root.join("played"), root.join("one/data"), root.join("two/data"), root.join("launcher"));
+        write_save(&played, 10, "mine", 60);
+        let lib = Library { version: 1, forks: vec![fork("played", &played), fork("one", &one), fork("two", &two)], selected: None, settings: Settings::default() };
+        // At the first Play, and right after an install.
+        assert!(matches!(before_launch(&data, &lib, &lib.forks[1], None).unwrap(), SyncOutcome::Copied { .. }));
+        transfer(&data, &lib, "played", "two").unwrap();
+        for d in [&one, &two] {
+            assert_eq!(fs::read_to_string(d.join("7952987A/saves/0009/guid/SARC0015~x/v10/0")).unwrap(), "mine");
+        }
+        assert!(matches!(before_launch(&data, &lib, &lib.forks[1], None).unwrap(), SyncOutcome::Nothing));
+        let _ = fs::remove_dir_all(root);
     }
 
     #[test]

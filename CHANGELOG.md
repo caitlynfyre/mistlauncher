@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- VODKA builds get their `series-s.cmd`, `series-x.cmd` and start script when they are installed or added, not at the first Play. Builds installed earlier get them at the next start of Mist Launcher. The files start the game without `vodka-launcher.exe`, also without Mist Launcher.
+- Starting VODKA follows its 0.7.0 options: controller input, extra mods folder, native mods off, GPU crash details and TrueKeys support.
+- Fixed: a newly installed build didn't get your newest save, neither at installation nor at its first Play, and started a new game instead.
+
 ## 0.1.1
 
 - Adding or scanning builds now reads their old logs: play time, recent sessions and performance are filled in straight away. Libraries made with 0.1.0 get theirs at the next start.

@@ -36,7 +36,7 @@ Settings > **Folder for new builds**. Until you pick one, it is the folder next 
 
 ## Builds with their own launcher
 
-VODKA and DILIH come with a launcher program. Mist Launcher starts the game part directly with the same options, so theirs never opens. Those options are in the Game settings tab.
+VODKA and DILIH come with a launcher program. Mist Launcher starts the game part directly with the same options, so theirs never opens. Those options are in the Game settings tab. VODKA builds also get a `series-s.cmd` and `series-x.cmd` in their folder that do the same by double-click.
 
 Paid add-ons of the game are off by default. Turn them on only if you own them.
 

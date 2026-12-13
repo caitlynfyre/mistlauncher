@@ -25,7 +25,8 @@ foreach ($p in @($env:USERPROFILE, $root, $env:USERPROFILE.Replace('\', '/'), $r
 }
 
 $out = Join-Path $root 'release'
-$stage = Join-Path $out 'MistLauncher'
+# Its own folder, emptied each time: release\MistLauncher may be a copy someone unpacked and uses.
+$stage = Join-Path $out '.stage\MistLauncher'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $exe (Join-Path $stage 'MistLauncher.exe')
@@ -34,6 +35,7 @@ Copy-Item docs, skills $stage -Recurse
 $zip = Join-Path $out "MistLauncher-$version-win64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive $stage $zip
+Remove-Item (Split-Path $stage) -Recurse -Force
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 Set-Content "$zip.sha256" "$hash  MistLauncher-$version-win64.zip" -Encoding ascii
 Write-Host "$zip`n$hash"

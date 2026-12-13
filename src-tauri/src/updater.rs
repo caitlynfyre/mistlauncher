@@ -370,6 +370,7 @@ fn free_folder(fork: &Fork, name: &str) -> Result<PathBuf, String> {
 /// Puts the new version in the library beside the old one, which stays at its version.
 fn add_beside(state: &AppState, old: &Fork, mut new: Fork, name: &str) -> Result<(), String> {
     new.name = name.trim().into();
+    crate::runner::deploy(&new.family, Path::new(&new.path))?;
     let mut lib = state.lib.lock().unwrap();
     if let Some(f) = lib.forks.iter_mut().find(|f| f.id == old.id) {
         f.pinned = true;

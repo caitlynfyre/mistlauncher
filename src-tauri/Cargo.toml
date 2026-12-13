@@ -1,6 +1,6 @@
 [package]
 name = "mistlauncher"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Open source Steam-inspired launcher that builds, updates and launches Xbox compatibility layers on Windows"
 license = "GPL-3.0-or-later"

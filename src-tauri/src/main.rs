@@ -100,6 +100,10 @@ fn refresh_forks(state: &AppState) -> bool {
                 }
             }
         }
+        // Installed before 0.1.2, which wrote these only at the first start.
+        if g.modes.iter().any(|m| !Path::new(&g.path).join(&m.script).exists()) {
+            let _ = runner::deploy(&g.family, Path::new(&g.path));
+        }
         if g.source.is_none() {
             g.source = updater::detect_source(Path::new(&g.path), &g.family);
         }
@@ -272,6 +276,9 @@ fn add_forks(app: AppHandle, state: St, forks: Vec<Fork>) -> Result<Library, Str
         .into_iter()
         .map(|mut f| {
             f.source = updater::detect_source(Path::new(&f.path), &f.family);
+            if let Err(e) = runner::deploy(&f.family, Path::new(&f.path)) {
+                eprintln!("{}: start files: {e}", f.name);
+            }
             f
         })
         .collect();

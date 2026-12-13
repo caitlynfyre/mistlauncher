@@ -327,6 +327,9 @@ fn add<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, dir: &Path, name: 
         say(app, state, console, "warn", format!("game folder: {e}"));
     }
     runtimes::ensure_quietly(app, state, console, &found);
+    if let Err(e) = crate::runner::deploy(&found.family, dir) {
+        say(app, state, console, "warn", format!("start files: {e}"));
+    }
     let id = {
         let mut lib = state.lib.lock().unwrap();
         let id = crate::insert_fork(&mut lib, found);
@@ -608,5 +611,23 @@ mod real {
         }
         let (id, msg) = res.unwrap();
         println!("=> {id}: {msg}");
+    }
+
+    /// Adds a build folder the way an install ends: AB_DATA=<copy of a data dir> AB_DIR=<copy of a build>
+    /// cargo test real_add -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn real_add() {
+        let (data, dir) = (PathBuf::from(std::env::var("AB_DATA").expect("AB_DATA")), PathBuf::from(std::env::var("AB_DIR").expect("AB_DIR")));
+        let state = Arc::new(AppState::new(data.clone(), store::load(&data)));
+        let app = tauri::test::mock_app();
+        let id = add(app.handle(), &state, &dir, "Added", None, CONSOLE).unwrap();
+        for l in crate::runner::history(&state, CONSOLE) {
+            println!("[{}] {}", l.lvl, l.text);
+        }
+        let f = state.lib.lock().unwrap().forks.iter().find(|f| f.id == id).cloned().unwrap();
+        for m in &f.modes {
+            assert!(dir.join(&m.script).is_file(), "{} is missing after adding", m.script);
+        }
     }
 }

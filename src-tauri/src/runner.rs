@@ -365,8 +365,8 @@ pub fn deploy_dilih(dir: &Path) -> Result<(), String> {
 /// VODKA: its own launcher (vodka-launcher.exe) is a window with a Play button. Mist Launcher starts vodka.exe
 /// itself with what that Play sets (launch-vodka.ps1, beside vodka.exe: the LARP_* variables, the nvprofile
 /// check, `run <game> --execute --console ...`), reading vodka-launcher's launcher-config.json when there is one.
-/// The script and the two mode .cmd files are written before each start, so a new VODKA release folder needs
-/// nothing done by hand but a game-dir.txt.
+/// The script and the two mode .cmd files are written when the build is added and before each start, so a new
+/// VODKA release folder needs nothing done by hand but a game-dir.txt.
 pub const VODKA_SCRIPT: &str = include_str!("../scripts/launch-vodka.ps1");
 pub const VODKA_SCRIPT_NAME: &str = "launch-vodka.ps1";
 
@@ -410,6 +410,17 @@ pub fn deploy_clancy(dir: &Path) -> Result<(), String> {
         fs::write(p, format!("@echo off\r\nrem mist-launcher-clancy\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0launch-clancy.ps1\"{extra} %*\r\nexit /b %errorlevel%\r\n")).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+/// The start files of a build whose project starts it from its own launcher window.
+/// The .cmd files work without Mist Launcher too.
+pub fn deploy(family: &str, dir: &Path) -> Result<(), String> {
+    match family {
+        "vodka" => deploy_vodka(dir),
+        "dilih" => deploy_dilih(dir),
+        "clancy" => deploy_clancy(dir),
+        _ => Ok(()),
+    }
 }
 
 pub fn preflight(fork: &Fork) -> Result<(), String> {
@@ -475,13 +486,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork
     let vodka = fork.family == "vodka";
     let larp_like = fork.family == "larp" || fork.family == "gimzzy" || dilih || vodka || clancy;
     preflight(fork)?;
-    if clancy { deploy_clancy(&dir)?; }
-    if dilih {
-        deploy_dilih(&dir)?;
-    }
-    if vodka {
-        deploy_vodka(&dir)?;
-    }
+    deploy(&fork.family, &dir)?;
     if !script.exists() {
         return Err(format!("{} is missing", script.display()));
     }

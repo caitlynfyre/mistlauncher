@@ -29,8 +29,10 @@ $opt = [ordered]@{
     # VODKA 0.5.x options (older releases ignore their variables)
     keptMipsMb = $null; hidePipelineBanner = $false; gameLanguage = 'auto'; allowTearing = $true
     vsync = $false; asyncCompute = $true; weatherFix = $false
+    # VODKA 0.7.x options
+    dsInput = $null; dsPreferNative = $false; disableNativeMods = $false; gpuCrashDiagnostics = $false
 }
-$paths = @{ gameDir = ''; dataDir = ''; cacheDir = ''; bindings = ''; shaderReplace = '' }
+$paths = @{ gameDir = ''; dataDir = ''; cacheDir = ''; bindings = ''; shaderReplace = ''; modsDir = '' }
 $theme = 'ember'
 $cfgFile = Join-Path $here 'launcher-config.json'
 if (Test-Path -LiteralPath $cfgFile) {
@@ -129,6 +131,16 @@ if ($opt.vsync) { $env:LARP_VSYNC = '1' }
 if (-not $opt.asyncCompute) { $env:LARP_ASYNC_COMPUTE = '0' }
 if ($opt.weatherFix) { $env:LARP_WEATHER_FIX = '1' }
 if ($null -ne $opt.keptMipsMb) { $env:LARP_KEPT_MIPS_MB = [string]$opt.keptMipsMb }
+if ($opt.gpuCrashDiagnostics) { $env:LARP_D3D12_DRED = '1' }
+if ($opt.disableNativeMods) { $env:LARP_NO_MODS = '1' }
+elseif ($paths.modsDir -and (Test-Path -LiteralPath $paths.modsDir -PathType Container)) { $env:LARP_MODS_DIR = $paths.modsDir }
+$pad = if ($opt.dsInput) { $opt.dsInput } elseif ($opt.dsPreferNative) { 'native' } else { 'auto' }
+if ($pad -eq 'native') { $env:LARP_DUALSENSE = 'native'; $env:LARP_DS_SDL = '0' }
+elseif ($pad -eq 'sdl') { $env:LARP_DUALSENSE = 'auto'; $env:LARP_DS_SDL = '1' }
+# The TrueKeys mod needs the game window's own mouse input (0.7.x): its ini, and the game's loader replaced by its own.
+$tk = @('amd_fidelityfx_loader_xbox_original.dll', 'amd_fidelityfx_loader_xbox.dll') | ForEach-Object { Get-Item -LiteralPath (Join-Path $paths.gameDir $_) -ErrorAction SilentlyContinue } | Where-Object Length
+if (@($tk).Count -eq 2 -and (Test-Path -LiteralPath (Join-Path $paths.gameDir 'truekeys.ini')) -and
+    (Get-FileHash -LiteralPath $tk[0].FullName).Hash -ne (Get-FileHash -LiteralPath $tk[1].FullName).Hash) { $env:LARP_MOUSE_RAW_THREAD = '0' }
 if (-not $opt.dsTriggers) { $env:LARP_DS_TRIGGERS = '0' }
 if (-not $opt.dsHaptics) { $env:LARP_DS_HAPTICS = '0' }
 if ($opt.dsTriggerStrength -in 'strong', 'medium', 'weak', 'off') { $env:LARP_DS_TRIGGER_STRENGTH = $opt.dsTriggerStrength }
