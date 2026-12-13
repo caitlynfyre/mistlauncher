@@ -10,12 +10,14 @@ export function SettingsView({
   lib,
   running,
   onLib,
+  onImported,
   onOpen,
   notify,
 }: {
   lib: Library
   running: boolean
   onLib: (l: Library) => void
+  onImported: () => void
   onOpen: (p: string) => void
   notify: (t: string, bad?: boolean) => void
 }) {
@@ -40,6 +42,22 @@ export function SettingsView({
       notify(errText(e), true)
     }
     setSelfBusy(false)
+  }
+  const [importing, setImporting] = useState(false)
+  const importHistory = async () => {
+    const p = await pickDir({ directory: true, title: "The other launcher's folder" })
+    if (typeof p !== "string") return
+    setImporting(true)
+    try {
+      const r = await api.importHistory(p)
+      const n = r.sessions
+      const done = n ? `${n} session${n === 1 ? "" : "s"} imported for ${r.builds} build${r.builds === 1 ? "" : "s"}` : "Nothing new to import"
+      notify(r.missing.length ? `${done}. Not in this library: ${r.missing.join(", ")}` : done)
+      onImported()
+    } catch (e) {
+      notify(errText(e), true)
+    }
+    setImporting(false)
   }
   const selfUpdate = async () => {
     setSelfBusy(true)
@@ -196,6 +214,14 @@ export function SettingsView({
               }}
             >
               <FolderOpen /> Choose…
+            </Button>
+          </Row>
+          <Row
+            label="Import play history"
+            text="Brings play time and sessions from another copy of the launcher. Builds are matched by their folder; the other copy is only read."
+          >
+            <Button size="sm" variant="secondary" disabled={importing || lib.forks.length === 0} onClick={importHistory}>
+              {importing ? <Loader2 className="animate-spin" /> : <FolderOpen />} Choose…
             </Button>
           </Row>
           <Row label="Placeholder heroes" text="Every build without its own background gets one of these, once. Drop more images in this folder.">

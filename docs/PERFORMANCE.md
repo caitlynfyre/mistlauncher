@@ -2,7 +2,7 @@
 
 ## Where the numbers come from
 
-The builds write frame times to their logs. Mist Launcher reads those logs after each run. It adds nothing to the game, so there is nothing to slow it down.
+The builds write frame times to their logs. Mist Launcher reads those logs after each run. It adds nothing to the game, so there is nothing to slow it down. Runs from before you added a build count too, as long as their logs are still there.
 
 | Number | Meaning |
 |---|---|

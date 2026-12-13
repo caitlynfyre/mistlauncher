@@ -324,6 +324,9 @@ fn cache_path(data: &Path) -> PathBuf {
 
 /// Every run of every fork, newest first. Parses only logs it hasn't seen.
 pub fn runs(data: &Path, lib: &Library) -> Vec<Run> {
+    // One reader at a time: a second one finds the work done in the cache.
+    static READING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = READING.lock().unwrap_or_else(|e| e.into_inner());
     let mut cache: Cache = fs::read_to_string(cache_path(data)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
     if cache.version != VERSION {
         cache = Cache { version: VERSION, runs: HashMap::new() };

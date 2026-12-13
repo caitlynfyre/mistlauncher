@@ -6,7 +6,7 @@
 //! the job is alive". The job does not kill on close: closing the launcher leaves the game running.
 
 use crate::procs;
-use crate::store::{self, Fork, Session};
+use crate::store::{self, Fork, Library, Session};
 use crate::AppState;
 use serde::Serialize;
 use std::fs;
@@ -173,6 +173,31 @@ pub fn say<R: Runtime>(app: &AppHandle<R>, state: &AppState, fork_id: &str, lvl:
 
 pub fn history(state: &AppState, fork_id: &str) -> Vec<Line> {
     state.console.lock().unwrap().get(fork_id).map(|q| q.iter().cloned().collect()).unwrap_or_default()
+}
+
+/// The end of the build's last log, for a build that hasn't run since the launcher started.
+pub fn last_log(data: &Path, lib: &Library, fork_id: &str) -> Vec<Line> {
+    let Some(f) = lib.forks.iter().find(|f| f.id == fork_id) else { return vec![] };
+    // Builds that share a log folder: only the log's content tells whose it is.
+    let shared = f.log_path.is_some() && lib.forks.iter().any(|o| o.id != f.id && o.log_path == f.log_path);
+    let file = if shared {
+        crate::perf::runs(data, lib).into_iter().find(|r| r.fork_id.as_deref() == Some(fork_id)).map(|r| PathBuf::from(r.file))
+    } else {
+        crate::knowledge::newest_log(f)
+    };
+    let Some(file) = file else { return vec![] };
+    let text = crate::knowledge::tail(&file, 256 * 1024);
+    if text.trim().is_empty() {
+        return vec![];
+    }
+    let when = std::fs::metadata(&file)
+        .and_then(|m| m.modified())
+        .map(|t| chrono::DateTime::<chrono::Local>::from(t).format(", %d %b %Y %H:%M").to_string())
+        .unwrap_or_default();
+    let mut out = vec![Line { src: "sys", lvl: "info", text: format!("Last run{when}: {}", file.display()) }];
+    let all: Vec<&str> = text.lines().collect();
+    out.extend(all[all.len().saturating_sub(1400)..].iter().map(|l| line("log", l)));
+    out
 }
 
 pub fn clear_history(state: &AppState, fork_id: &str) {

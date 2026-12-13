@@ -230,7 +230,11 @@ pub fn save(dir: &Path, lib: &Library) -> Result<(), String> {
     write_atomic(&lib_file(dir), &json, true).map_err(|e| format!("saving the library: {e}"))
 }
 
+/// Held while the session list is changed, so a run that ends during an import isn't lost.
+pub static SESSIONS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub fn append_session(dir: &Path, s: &Session) {
+    let _guard = SESSIONS.lock().unwrap_or_else(|e| e.into_inner());
     let line = match serde_json::to_string(s) {
         Ok(l) => l,
         Err(_) => return,
@@ -242,6 +246,7 @@ pub fn append_session(dir: &Path, s: &Session) {
 }
 
 /// Rewrites the whole session list (through a temp file, so a crash can't leave half of it).
+/// The caller holds `SESSIONS`.
 pub fn save_sessions(dir: &Path, all: &[Session]) -> Result<(), String> {
     let mut text = String::new();
     for s in all {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Adding or scanning builds now reads their old logs: play time, recent sessions and performance are filled in straight away. Libraries made with 0.1.0 get theirs at the next start.
+- The console shows the end of a build's last log until you play.
+- Settings > **Import play history** brings play time and sessions from another copy of the launcher.
+
+To update from 0.1.0: Settings > **Launcher update** > **Check**.
+
 ## 0.1.0
 
 First public release.

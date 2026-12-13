@@ -165,6 +165,8 @@ export function installDevMock() {
         }
         case "console_history":
           return []
+        case "import_history":
+          return { sessions: 12, builds: 3, missing: ["Larp 1.1.0"] }
         case "clear_console":
           return null
         case "placeholders_dir":
@@ -272,7 +274,7 @@ export function installDevMock() {
             findings: [{ id: "MIST-E001", title: "The graphics card was lost", meaning: "Windows reset or removed the graphics card while the game was using it.", fixes: ["Turn off overclocks and undervolts", "Install the newest graphics driver"], source: "https://github.com/larpcity/larp", evidence: "exit code 0x887A0005" }],
           }
         case "self_check":
-          return { current: "0.1.0", available: null, notes: "", page: "", message: "You have the newest version" }
+          return { current: "0.1.1", available: null, notes: "", page: "", message: "You have the newest version" }
         case "set_fast_gpu":
         case "get_runtimes":
         case "open_link":

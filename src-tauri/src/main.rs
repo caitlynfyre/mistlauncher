@@ -266,7 +266,7 @@ fn scan_folder(path: String) -> Vec<detect::Detected> {
 }
 
 #[tauri::command(async)]
-fn add_forks(state: St, forks: Vec<Fork>) -> Result<Library, String> {
+fn add_forks(app: AppHandle, state: St, forks: Vec<Fork>) -> Result<Library, String> {
     // Source lookup runs git: do it before taking the lock.
     let forks: Vec<Fork> = forks
         .into_iter()
@@ -288,7 +288,11 @@ fn add_forks(state: St, forks: Vec<Fork>) -> Result<Library, String> {
     }
     let data = state.data_dir.clone();
     art::assign_missing(&mut lib, &data);
-    save(&state, &lib)
+    let saved = save(&state, &lib)?;
+    drop(lib);
+    // What was played before the build was added is in its logs.
+    reconcile_later(&app, state.inner());
+    Ok(saved)
 }
 
 /// Adds a fork under a free id and returns the id.
@@ -479,9 +483,26 @@ fn sessions(state: St) -> Vec<Session> {
     store::load_sessions(&state.data_dir)
 }
 
-#[tauri::command]
+/// Sessions from another copy of the launcher, then the logs again for what neither of them saw.
+#[tauri::command(async)]
+fn import_history(state: St, path: String) -> Result<history::Imported, String> {
+    let lib = state.lib.lock().unwrap().clone();
+    let done = history::import(&state.data_dir, &lib, Path::new(&path))?;
+    let busy = state.run.lock().unwrap().as_ref().map(|r| r.info.fork_id.clone());
+    history::reconcile(&state.data_dir, &state.lib, busy.as_deref());
+    Ok(done)
+}
+
+/// This start's console lines, or the end of the build's last log when there are none.
+#[tauri::command(async)]
 fn console_history(state: St, id: String) -> Vec<runner::Line> {
-    runner::history(&state, &id)
+    let now = runner::history(&state, &id);
+    let running = state.run.lock().unwrap().as_ref().is_some_and(|r| r.info.fork_id == id);
+    if !now.is_empty() || running {
+        return now;
+    }
+    let lib = state.lib.lock().unwrap().clone();
+    runner::last_log(&state.data_dir, &lib, &id)
 }
 
 #[tauri::command]
@@ -905,6 +926,7 @@ fn main() {
             updating,
             sessions,
             console_history,
+            import_history,
             clear_console,
             open_path,
             get_data_dir,

@@ -153,6 +153,7 @@ export default function App() {
       }),
       listen("library-changed", () => {
         refresh().catch(() => {})
+        loadPerf()
       }),
       getCurrentWebview().onDragDropEvent((e) => {
         const t = e.payload.type
@@ -331,7 +332,7 @@ export default function App() {
           ) : view === "performance" ? (
             <PerfView forks={lib.forks} runs={perf} loading={perfLoading} onRefresh={loadPerf} onPick={select} />
           ) : view === "settings" ? (
-            <SettingsView lib={lib} running={!!run} onLib={replaceLib} onOpen={open} notify={notify} />
+            <SettingsView lib={lib} running={!!run} onLib={replaceLib} onImported={() => { refresh().catch(() => {}); loadPerf() }} onOpen={open} notify={notify} />
           ) : selected ? (
             <ForkPage
               key={selected.id}
@@ -387,6 +388,7 @@ export default function App() {
         buildLines={buffers.current.get(AUTOBUILD) ?? []}
         onAdded={async (forks) => {
           setLib(await api.addForks(forks))
+          loadPerf()
           notify(forks.length > 1 ? `${forks.length} builds added` : `${forks[0]?.name} added`)
         }}
       />

@@ -204,6 +204,7 @@ export const api = {
   setSettings: (settings: Settings) => invoke<Library>("set_settings", { settings }),
   updating: () => invoke<string | null>("updating"),
   history: (id: string) => invoke<Line[]>("console_history", { id }),
+  importHistory: (path: string) => invoke<{ sessions: number; builds: number; missing: string[] }>("import_history", { path }),
   clearConsole: (id: string) => invoke<void>("clear_console", { id }),
   placeholdersDir: () => invoke<string>("placeholders_dir"),
   saveOverview: () => invoke<SaveOverview>("save_overview"),

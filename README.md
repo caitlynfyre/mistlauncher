@@ -73,6 +73,8 @@ Everything the launcher stores is in the `data` folder beside the exe. To remove
 2. Set the game folder once: Settings > **Game folder for every build**. It is the folder that holds `game_scarlett_master.exe`.
 3. Pick **Series S** (lighter) or **Series X** (full fidelity) and press **Play**.
 
+Builds you have already played bring their play time and performance from their logs. Coming from another copy of the launcher? Settings > **Import play history** takes its sessions too.
+
 The first start of a build compiles shaders and can take a long time. Later starts are much shorter.
 
 ![Adding a build from a link](docs/images/add-build.png)
