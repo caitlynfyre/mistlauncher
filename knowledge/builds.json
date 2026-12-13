@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "builds": {
+    "larp": {
+      "label": "larp",
+      "repo": "https://github.com/larpcity/larp",
+      "docs": "https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md",
+      "suggestions": [
+        {
+          "minVram": 0,
+          "maxVram": 7,
+          "mode": "series-s",
+          "note": "6 GB cards: Series S, a small streaming budget and the lightest textures.",
+          "settings": [
+            {
+              "file": "options",
+              "key": "stream_budget",
+              "value": "1500",
+              "why": "Leaves room for the rest of the game on a 6 GB card"
+            },
+            {
+              "file": "settings",
+              "key": "upscaler_mode",
+              "value": "performance",
+              "why": "Renders fewer pixels"
+            },
+            {
+              "file": "settings",
+              "key": "texture_detail",
+              "value": "2 levels down",
+              "why": "Each level cuts the nearest textures' memory by about three quarters"
+            }
+          ],
+          "source": "https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md"
+        },
+        {
+          "minVram": 7,
+          "maxVram": 11,
+          "mode": "series-s",
+          "note": "8 to 10 GB cards: Series S with a 2500 MB streaming budget.",
+          "settings": [
+            {
+              "file": "options",
+              "key": "stream_budget",
+              "value": "2500",
+              "why": "Keeps streamed textures inside 8 to 10 GB"
+            }
+          ],
+          "source": "https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md"
+        },
+        {
+          "minVram": 11,
+          "maxVram": 15,
+          "mode": "series-s",
+          "note": "12 GB cards: Series S, or Series X with a 3000 MB streaming budget.",
+          "settings": [],
+          "source": "https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md"
+        },
+        {
+          "minVram": 15,
+          "maxVram": 999,
+          "mode": "series-x",
+          "note": "16 GB and more: Series X, the default streaming budget, quality upscaling.",
+          "settings": [
+            {
+              "file": "options",
+              "key": "stream_budget",
+              "value": "default",
+              "why": "The build sizes it itself"
+            },
+            {
+              "file": "settings",
+              "key": "upscaler_mode",
+              "value": "quality",
+              "why": "The sharpest upscaling the guide suggests"
+            }
+          ],
+          "source": "https://github.com/larpcity/larp/blob/main/docs/setup-and-quickstart.md"
+        }
+      ],
+      "nvidiaHeap": {
+        "exe": "bin\\larp.exe",
+        "largeMb": 2048,
+        "smallMb": 1024,
+        "source": "https://github.com/larpcity/larp/blob/main/docs/faq.md"
+      }
+    },
+    "vodka": {
+      "label": "VODKA",
+      "repo": "https://github.com/skuza-oss/vodka",
+      "docs": "https://github.com/skuza-oss/vodka/blob/main/README.md",
+      "suggestions": [
+        {
+          "minVram": 0,
+          "maxVram": 7,
+          "mode": "series-s",
+          "note": "Up to 6 GB: Series S with textures two levels down, as VODKA's own PC Setup page suggests.",
+          "settings": [
+            {
+              "file": "settings",
+              "key": "texture_detail",
+              "value": "2 levels down",
+              "why": "VODKA's pick for cards up to 6 GB"
+            }
+          ],
+          "source": "https://github.com/skuza-oss/vodka/blob/main/launcher/src-tauri/src/pcsetup.rs"
+        },
+        {
+          "minVram": 7,
+          "maxVram": 11,
+          "mode": "series-s",
+          "note": "8 to 10 GB: Series S with default textures, as VODKA's own PC Setup page suggests.",
+          "settings": [
+            {
+              "file": "settings",
+              "key": "texture_detail",
+              "value": "default",
+              "why": "VODKA's pick for 8 to 10 GB cards"
+            }
+          ],
+          "source": "https://github.com/skuza-oss/vodka/blob/main/launcher/src-tauri/src/pcsetup.rs"
+        },
+        {
+          "minVram": 11,
+          "maxVram": 999,
+          "note": "VODKA makes no specific suggestion for 12 GB and more: either mode is fine.",
+          "settings": [],
+          "source": "https://github.com/skuza-oss/vodka/blob/main/launcher/src-tauri/src/pcsetup.rs"
+        }
+      ]
+    },
+    "clancy": {
+      "label": "Clancy",
+      "repo": "https://github.com/ka1qux/clancy-larp",
+      "docs": "https://github.com/ka1qux/clancy-larp",
+      "suggestions": [
+        {
+          "minVram": 0,
+          "maxVram": 999,
+          "note": "Clancy sizes its texture memory to your card by itself. Leave it on automatic.",
+          "settings": [],
+          "source": "https://github.com/ka1qux/clancy-larp"
+        }
+      ]
+    },
+    "darner": {
+      "label": "Darner",
+      "repo": "https://github.com/tyr0nsur/Darner",
+      "docs": "https://github.com/tyr0nsur/Darner/blob/main/README.md",
+      "suggestions": [
+        {
+          "minVram": 0,
+          "maxVram": 9,
+          "note": "8 GB cards: in Darner's F1 menu use SERIES S, keep RAY TRACING off, and set VIDEO MEMORY LIMIT a little under your card's size.",
+          "settings": [],
+          "source": "https://github.com/tyr0nsur/Darner/blob/main/README.md"
+        },
+        {
+          "minVram": 9,
+          "maxVram": 999,
+          "note": "Darner picks its limits from your card. Change them in its F1 menu.",
+          "settings": [],
+          "source": "https://github.com/tyr0nsur/Darner/blob/main/README.md"
+        }
+      ]
+    }
+  }
+}

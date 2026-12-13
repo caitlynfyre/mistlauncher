@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "errors": [
+    {
+      "id": "MIST-E001",
+      "title": "GPU device removed (0x887A0005)",
+      "exit": [
+        -2005270523
+      ],
+      "log": [
+        "0x887a0005"
+      ],
+      "meaning": "The graphics driver reset while the game was using it. On NVIDIA cards the usual cause is the driver's default 512 MB shader heap filling up.",
+      "fixes": [
+        "NVIDIA, larp: run `bin\\larp.exe nv-profile --mb 2048` once as administrator (use 1024 on 8 to 10 GB cards).",
+        "NVIDIA, Clancy: run its `nvidia-shader-heap.cmd` once as administrator.",
+        "Use Series S, and lower `stream_budget` in Game settings.",
+        "AMD: use the build's AMD release, and delete the build's `cache` folder after a driver update."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E002",
+      "title": "GPU device hung (0x887A0006)",
+      "exit": [
+        -2005270522
+      ],
+      "log": [
+        "0x887a0006"
+      ],
+      "meaning": "The graphics card stopped answering in time.",
+      "fixes": [
+        "Use Series S and lower `stream_budget`.",
+        "Undo any GPU overclock and update the driver.",
+        "For a bug report, start once with `LARP_D3D12_DRED=1` so the log names the command that hung."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E003",
+      "title": "AMD driver crash while compiling shaders",
+      "log": [
+        "amdxc64.dll"
+      ],
+      "meaning": "The access violation is inside `amdxc64.dll`, AMD's shader compiler.",
+      "fixes": [
+        "Install the build's AMD release instead of the normal one.",
+        "Delete the whole `cache` folder of that build afterwards: old shaders would crash the driver again.",
+        "Start with Series S."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E004",
+      "title": "Missing game file: ttdb_graphics.ttpf",
+      "crash": [
+        "+0x3e42541"
+      ],
+      "meaning": "The game stops a few seconds after the title screen because `data\\ttdb\\graphics\\ttdb_graphics.ttpf` (34,411,776 bytes) is not in the game folder.",
+      "fixes": [
+        "Check that the file exists in your game folder with that exact size.",
+        "Copy your game folder again from your own complete copy.",
+        "Check that the game folder in Settings points at the complete copy."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E005",
+      "title": "Output resolution not supported by this build",
+      "crash": [
+        "+0x247af2d"
+      ],
+      "meaning": "The game's interface pool check failed right after a resolution change.",
+      "fixes": [
+        "Set `resolution` back to `default` in Game settings.",
+        "Update the build: newer ones support more sizes."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E006",
+      "title": "Series S cannot run native (DLAA) upscaling",
+      "crash": [
+        "+0x2219650"
+      ],
+      "meaning": "`upscaler_mode = native` is not supported in Series S mode.",
+      "fixes": [
+        "Set `upscaler_mode` to `quality` or `performance`, or use Series X."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E007",
+      "title": "Game package could not be opened",
+      "crash": [
+        "+0x2237178",
+        "+0x2237320"
+      ],
+      "meaning": "`appdata0.rpf` is missing, renamed or damaged, or `game_scarlett_master.exe` is not beside the .rpf files.",
+      "fixes": [
+        "Keep `game_scarlett_master.exe` in the same folder as `appdata0.rpf`.",
+        "Check for renamed copies such as `appdata0 (1).rpf`.",
+        "Point the game folder in Settings at that folder."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E008",
+      "title": "Damaged game files",
+      "crash": [
+        "+0x1ce6e13",
+        "+0x29defb1"
+      ],
+      "meaning": "One or more .rpf files are cut short or filled with zeros, often after an interrupted copy.",
+      "fixes": [
+        "Copy the .rpf files again from your own original backup and compare sizes."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E009",
+      "title": "No usable audio output",
+      "crash": [
+        "+0x4dcbc9d"
+      ],
+      "meaning": "The game could not set up the default playback device.",
+      "fixes": [
+        "Update the build: newer larp versions keep running without sound.",
+        "Windows Sound settings, your device, Spatial sound: choose Windows Sonic once, then Off."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E010",
+      "title": "Game stopped itself after a 30 second freeze",
+      "crash": [
+        "+0x2215c35",
+        "+0x23cf683"
+      ],
+      "meaning": "The game's own watchdog ended it, usually during the first shader compile or a slow disk read.",
+      "fixes": [
+        "Start it again: shaders compiled so far are kept.",
+        "Keep the build and the game on an SSD."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E011",
+      "title": "Out of memory, or running on the wrong graphics card",
+      "exit": [
+        -1073740791
+      ],
+      "log": [
+        "watertarget: no host copy"
+      ],
+      "meaning": "The build stopped on purpose because it could not make a texture (`WaterTarget: no host copy`).",
+      "fixes": [
+        "Set Windows virtual memory (pagefile) to System managed, on an SSD with free space.",
+        "PCs with two graphics chips: use \"Prefer the fast GPU\" in the build's Tune tab.",
+        "On 8 GB cards use Series S with `stream_budget` 2000 to 2500.",
+        "Close browsers and wallpaper apps that use card memory."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E012",
+      "title": "Graphics card not supported",
+      "exit": [
+        78
+      ],
+      "log": [
+        "host device: unsupported gpu",
+        "mesh shader support mesh=false",
+        "host gpu has no mesh shaders"
+      ],
+      "meaning": "The card has no DirectX ray tracing or no mesh shaders. GTX 10 and GTX 16 cards are in this group.",
+      "fixes": [
+        "An RTX 20, RX 6000 or Arc card (or newer) is needed. No setting changes this."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E013",
+      "title": "Replacement shaders missing",
+      "log": [
+        "no replacement shaders"
+      ],
+      "meaning": "`shader-replace` is not beside the build's exe.",
+      "fixes": [
+        "Extract the whole release zip, not only the exe.",
+        "For a source build, update or build it again from Mist Launcher so the folder is copied."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E014",
+      "title": "options.ini has a line this build does not accept",
+      "log": [
+        "options.ini: not an option"
+      ],
+      "meaning": "The launch script stopped on an unknown or invalid option.",
+      "fixes": [
+        "Remove the line named in the message, or restore an earlier version from Game settings, History.",
+        "`frame_rate` accepts 30, 40 or 60 only."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E015",
+      "title": "Windows refused the Direct3D 12 runtime",
+      "log": [
+        "0x887e0003",
+        "sdk version configuration of the host exe is invalid"
+      ],
+      "meaning": "The exe asks for a D3D12 Agility SDK version that is not in its `D3D12` folder.",
+      "fixes": [
+        "Use \"Get runtime files\" in the build's Tune tab.",
+        "Darner: update it, or run `Get-D3D12.cmd`."
+      ],
+      "source": "https://github.com/tyr0nsur/Darner/blob/main/README.md"
+    },
+    {
+      "id": "MIST-E016",
+      "title": "Windows 10 Direct3D is too old for these shaders",
+      "crash": [
+        "+0xb5a5f8"
+      ],
+      "meaning": "Windows 10's own Direct3D 12 stops at shader model 6.5 and the game needs 6.6.",
+      "fixes": [
+        "Use \"Get runtime files\" in the build's Tune tab, or run Darner's `Get-D3D12.cmd`."
+      ],
+      "source": "https://github.com/tyr0nsur/Darner/blob/main/README.md"
+    },
+    {
+      "id": "MIST-E017",
+      "title": "Game stopped on an internal check (0x80000003)",
+      "exit": [
+        -2147483645
+      ],
+      "meaning": "The game hit one of its own assertions. The exact `+0x` address in `crashes.log` tells which.",
+      "fixes": [
+        "Look the `+0x` address up in the larp crash guide.",
+        "Check the game folder is complete.",
+        "Set `resolution` back to `default`."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E018",
+      "title": "Access violation (0xC0000005)",
+      "exit": [
+        -1073741819
+      ],
+      "meaning": "The game or a file loaded into it read memory it should not.",
+      "fixes": [
+        "Turn mods off in the Mods tab and start again. If that helps, turn them on one by one.",
+        "Delete the build's `cache` folder after a driver or build update.",
+        "Check that `crashes.log` does not name `amdxc64.dll` (that is MIST-E003)."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E019",
+      "title": "Windows ran out of memory",
+      "exit": [
+        -1073741801,
+        -1073741523
+      ],
+      "log": [
+        "out of memory",
+        "not enough memory resources",
+        "paging file is too small"
+      ],
+      "meaning": "Windows could not give the game more memory.",
+      "fixes": [
+        "Set virtual memory (pagefile) to System managed.",
+        "Close other programs, and use Series S."
+      ],
+      "source": "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md"
+    },
+    {
+      "id": "MIST-E020",
+      "title": "A needed DLL is missing (0xC0000135)",
+      "exit": [
+        -1073741515
+      ],
+      "meaning": "Windows could not find a DLL the exe needs.",
+      "fixes": [
+        "Use \"Get runtime files\" in the build's Tune tab.",
+        "Install the Microsoft Visual C++ 2015-2022 x64 runtime from Microsoft."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E021",
+      "title": "Stack overflow or heap corruption",
+      "exit": [
+        -1073741571,
+        -1073740940
+      ],
+      "meaning": "Memory inside the game process was damaged. Mods are a common cause.",
+      "fixes": [
+        "Turn mods off in the Mods tab and start again.",
+        "Undo CPU and RAM overclocks."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E101",
+      "title": "No game folder set",
+      "log": [
+        "no game folder set",
+        "no game-dir.txt"
+      ],
+      "meaning": "The build does not know where your copy of the game is.",
+      "fixes": [
+        "Settings, \"Game folder for every build\": choose the folder with `game_scarlett_master.exe`."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E102",
+      "title": "Game not found in the chosen folder",
+      "log": [
+        "no game_scarlett_master.exe in"
+      ],
+      "meaning": "There is no `game_scarlett_master.exe` in the folder the build points at.",
+      "fixes": [
+        "Choose the folder that directly holds `game_scarlett_master.exe`.",
+        "If the drive letter changed, choose the folder again."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E103",
+      "title": "The build's exe is missing",
+      "log": [
+        "larp.exe is missing",
+        "vodka.exe is missing",
+        "darner.exe is missing",
+        "clancy.exe is missing"
+      ],
+      "meaning": "The main exe is not where it should be. Antivirus may have moved it to quarantine.",
+      "fixes": [
+        "Check your antivirus quarantine.",
+        "Extract the release again, or build it again."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E110",
+      "title": "git is not installed",
+      "log": [
+        "git: program not found",
+        "'git' is not recognized"
+      ],
+      "meaning": "Mist Launcher uses git to download and update sources.",
+      "fixes": [
+        "Install Git for Windows from git-scm.com, then restart Mist Launcher.",
+        "Or add the build from its release download, which needs no git."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E111",
+      "title": "Rust is not installed",
+      "log": [
+        "'cargo' is not recognized"
+      ],
+      "meaning": "Building from source needs Rust (cargo).",
+      "fixes": [
+        "Install Rust from rustup.rs, then restart Mist Launcher.",
+        "Or use the release download instead of building from source."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E112",
+      "title": "Visual Studio Build Tools are missing",
+      "log": [
+        "linker `link.exe` not found",
+        "could not find `dxc",
+        "dxc.exe not found"
+      ],
+      "meaning": "Rust cannot link the exe without Microsoft's C++ tools.",
+      "fixes": [
+        "Install Visual Studio Build Tools with \"Desktop development with C++\" and a Windows SDK."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E113",
+      "title": "The disk is full",
+      "log": [
+        "os error 112",
+        "no space left on device",
+        "not enough space on the disk"
+      ],
+      "meaning": "There is no space left for the build.",
+      "fixes": [
+        "Free at least 30 GB on that drive: a source build plus its cache is large.",
+        "Delete the `target` folder of sources you no longer build."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E114",
+      "title": "Your own commits clash with the new code",
+      "log": [
+        "clash with the new"
+      ],
+      "meaning": "The update stopped and your source was put back as it was.",
+      "fixes": [
+        "Open the source folder and rebase by hand, or ask your agent to do it.",
+        "Or install the update as a new build from a clean download."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E115",
+      "title": "The source has uncommitted changes",
+      "log": [
+        "has uncommitted changes"
+      ],
+      "meaning": "Mist Launcher does not update over edits that are not committed.",
+      "fixes": [
+        "Commit or stash them in the source folder, then update again."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    },
+    {
+      "id": "MIST-E116",
+      "title": "A download did not match its checksum",
+      "log": [
+        "checksum mismatch",
+        "not kept"
+      ],
+      "meaning": "The file is damaged or was changed on the way. It was deleted and not used.",
+      "fixes": [
+        "Try again. If it happens again, check the release page before using the file."
+      ],
+      "source": "https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md"
+    }
+  ]
+}

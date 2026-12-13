@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0
+
+First public release.
+
+- Install builds from a GitHub release or compile them from source, with missing runtime files fetched from each build's own project.
+- Start builds directly in Series S or Series X, including those with their own launcher (VODKA, DILIH).
+- Update a build in place with a way back, or install the new version beside it.
+- Newest save brought along automatically, with backups.
+- Mods: on/off switches and copying between builds, locked while a game runs.
+- Performance from the builds' own logs, Series S and Series X kept apart.
+- Suggested settings and PC checks, known errors explained in the console, and reports for coding agents.
+
+Unpack the zip to a folder you can write to and start `MistLauncher.exe`. No game files are included. The exe is not code-signed, so Windows may warn about it; compare the checksum or build it from source.

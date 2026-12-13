@@ -1,0 +1,28 @@
+name: Major launcher bug
+description: Mist Launcher itself loses data, won't start, or breaks a core feature for everyone
+body:
+  - type: checkboxes
+    attributes:
+      label: Before you post
+      options:
+        - label: This is a bug in the launcher, not a crash in a build or a mod
+          required: true
+        - label: I went through docs/TROUBLESHOOTING.md, or had an agent follow skills/mist-troubleshooting/SKILL.md
+          required: true
+        - label: I read the text below and it holds nothing private
+          required: true
+  - type: textarea
+    attributes:
+      label: What happens, and how to repeat it
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Report
+      description: From Troubleshoot > Copy report for agent
+      render: markdown
+  - type: textarea
+    attributes:
+      label: What was tried already
+    validations:
+      required: true

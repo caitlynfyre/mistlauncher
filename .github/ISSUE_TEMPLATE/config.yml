@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: My game crashes or won't start
+    url: https://github.com/caitlynfyre/mistlauncher/blob/main/docs/TROUBLESHOOTING.md
+    about: Known errors and fixes. Your coding agent can work through it for you.

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+src-tauri/target/
+src-tauri/gen/
+*.tsbuildinfo
+
+# Never publish: a library, saves, logs and reports belong to one person's PC
+data/
+placeholders/
+*.log
+*.exe
+*.bak*
+.devdata/
+.env*
+.claude/
