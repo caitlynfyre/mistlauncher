@@ -353,7 +353,7 @@ fn install_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, req: &
         }
         fs::rename(&pkg, dest).map_err(|e| format!("{}: {e}", dest.display()))?;
         if !dest.join("BUILD.txt").is_file() && !dest.join("VERSION").is_file() {
-            let _ = fs::write(dest.join("BUILD.txt"), format!("{} {} from its release page, {}\r\n", repo, r.tag, a.name));
+            let _ = fs::write(dest.join("BUILD.txt"), format!("{}\r\n", crate::updater::release_line(&repo, &r.tag, &a.name)));
         }
         Ok((r.tag, a.name))
     });

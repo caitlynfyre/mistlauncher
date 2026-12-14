@@ -83,9 +83,21 @@ fn idle(state: &AppState) -> Result<(), String> {
 fn refresh_forks(state: &AppState) -> bool {
     let imported = import_pending(state);
     let snapshot = state.lib.lock().unwrap().forks.clone();
+    // An update in progress writes the label itself, before its version is on record.
+    let updating = state.updating.lock().unwrap().is_some();
     let mut fresh = vec![];
     for f in snapshot {
         let mut g = f.clone();
+        // The versions a label and a name may still show after an update by 0.1.2 or earlier.
+        let mut stale = vec![];
+        if let Some(s) = g.source.as_ref().filter(|_| !updating) {
+            if let Some(said) = updater::repair_label(Path::new(&g.path), s) {
+                stale.push((said, s.branch.clone()));
+                if let Some(prev) = s.previous.as_deref().and_then(|p| Path::new(p).file_name()) {
+                    stale.push((prev.to_string_lossy().into_owned(), s.branch.clone()));
+                }
+            }
+        }
         if let Ok(d) = detect::detect(&f.path) {
             let n = d.fork;
             g.family = n.family;
@@ -107,16 +119,19 @@ fn refresh_forks(state: &AppState) -> bool {
         if g.source.is_none() {
             g.source = updater::detect_source(Path::new(&g.path), &g.family);
         }
-        fresh.push(g);
+        fresh.push((g, stale));
     }
     let mut lib = state.lib.lock().unwrap();
     let mut changed = false;
-    for g in fresh {
+    for (g, stale) in fresh {
         if let Some(f) = lib.forks.iter_mut().find(|f| f.id == g.id) {
             // Playtime and art may have changed meanwhile: copy detection's fields only.
             let before = serde_json::to_string(&*f).unwrap_or_default();
             f.family = g.family;
             f.version = g.version;
+            for (old, new) in &stale {
+                f.name = updater::rename_version(&f.name, old, new);
+            }
             f.log_path = g.log_path;
             f.data_dir = g.data_dir;
             f.game_dir = g.game_dir;

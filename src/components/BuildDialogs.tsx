@@ -29,7 +29,7 @@ export function UpdateDialog({ fork, onClose, onGo }: { fork: Fork; onClose: () 
             onClick={() => setBeside(false)}
             icon={<RefreshCw />}
             title="Update this build"
-            text="Your saves, settings and mods stay. The old version is kept, so Roll back can undo it."
+            text="Your saves, settings and mods stay, and the save is backed up first. The old version is kept, so Roll back can undo it."
           />
           <Choice
             on={beside}

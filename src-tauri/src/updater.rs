@@ -392,13 +392,106 @@ fn is_users(rel: &Path) -> bool {
         || ["options.ini", "game-dir.txt", "cache-dir.txt", "bindings.ini", "controls.ini", "launcher.ini", "launcher-config.json", "vise.ini"].contains(&name.as_str())
 }
 
-/// Puts a package's files over a build. Every file it replaces moves to `keep` first.
-fn install_over(pkg: &Path, rel: &Path, dir: &Path, keep: &Path) -> Result<u32, String> {
+/// BUILD.txt's first line in a build that came from a release download.
+pub(crate) fn release_line(repo: &str, tag: &str, asset: &str) -> String {
+    format!("{repo} {tag} from its release page, {asset}")
+}
+
+/// The version `release_line` wrote for this repo. None for any other line: those are the player's.
+fn label_tag(line: &str, repo: &str) -> Option<String> {
+    let (head, _) = line.trim_start_matches('\u{feff}').trim().split_once(" from its release page, ")?;
+    let (r, tag) = head.split_once(' ')?;
+    (r.eq_ignore_ascii_case(repo) && !tag.is_empty() && !tag.contains(' ')).then(|| tag.to_string())
+}
+
+/// Puts `line` at the top of BUILD.txt, in place of an earlier one of ours. Everything else in it stays.
+fn relabel(dir: &Path, repo: &str, line: &str) -> Result<(), String> {
+    let p = dir.join("BUILD.txt");
+    let old = match fs::read(&p) {
+        Ok(b) => String::from_utf8_lossy(&b).trim_start_matches('\u{feff}').to_string(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(format!("BUILD.txt: {e}")),
+    };
+    let (first, rest) = old.split_once('\n').unwrap_or((&old, ""));
+    let rest = if label_tag(first, repo).is_some() { rest } else { &old };
+    store::write_atomic(&p, format!("{line}\r\n{rest}").as_bytes(), false).map_err(|e| format!("BUILD.txt: {e}"))
+}
+
+/// Before 0.1.3 an update left the old version in BUILD.txt. Corrects a line of ours that differs
+/// from the version the library has on record, and returns the version it named.
+pub(crate) fn repair_label(dir: &Path, src: &Source) -> Option<String> {
+    if src.track != "release" || src.branch.is_empty() {
+        return None;
+    }
+    let repo = net::github_repo(&src.repo)?;
+    let text = String::from_utf8_lossy(&fs::read(dir.join("BUILD.txt")).ok()?).into_owned();
+    let said = label_tag(text.lines().next()?, &repo).filter(|t| *t != src.branch)?;
+    relabel(dir, &repo, &release_line(&repo, &src.branch, &src.artifact)).ok()?;
+    Some(said)
+}
+
+/// A build named after its version (`Vodka 0.7.0`) follows it. Any other name stays as it is.
+pub(crate) fn rename_version(name: &str, old: &str, new: &str) -> String {
+    fn bare(t: &str) -> &str {
+        t.strip_prefix(['v', 'V']).unwrap_or(t)
+    }
+    let (old, new) = (bare(old), bare(new));
+    if old == new || !old.contains('.') || !old.starts_with(|c: char| c.is_ascii_digit()) || !new.starts_with(|c: char| c.is_ascii_digit()) {
+        return name.into();
+    }
+    let mut out = String::new();
+    let mut rest = name;
+    while let Some(i) = rest.find(old) {
+        let (head, tail) = (&rest[..i], &rest[i + old.len()..]);
+        // Part of a longer version (10.7.0, 0.7.01, 0.7.0.1, 0.7.0-rc1) is another version.
+        let before = if head.is_empty() { out.chars().last() } else { head.chars().last() };
+        let mut after = tail.chars();
+        let whole = !before.is_some_and(|c| c.is_ascii_digit() || c == '.')
+            && match after.next() {
+                Some('.' | '-') => !after.next().is_some_and(|c| c.is_ascii_alphanumeric()),
+                c => !c.is_some_and(|c| c.is_ascii_alphanumeric()),
+            };
+        out.push_str(head);
+        out.push_str(if whole { new } else { old });
+        rest = tail;
+    }
+    out + rest
+}
+
+/// The files an update added, listed beside the ones it replaced: Roll back takes them out again.
+fn added_list(keep: &Path) -> PathBuf {
+    let mut n = keep.file_name().unwrap_or_default().to_os_string();
+    n.push(".added.txt");
+    keep.with_file_name(n)
+}
+
+/// Moves the files an update added out of the build, into `aside`. A list that points outside the
+/// build, or at the player's own files, is not followed there.
+fn take_out(list: &Path, dir: &Path, aside: &Path) -> Result<u32, String> {
+    let Ok(text) = fs::read_to_string(list) else { return Ok(0) };
+    let mut n = 0;
+    for l in text.lines().filter(|l| !l.is_empty()) {
+        let r = Path::new(l);
+        let from = dir.join(r);
+        if !r.components().all(|c| matches!(c, std::path::Component::Normal(_))) || is_users(r) || !from.is_file() {
+            continue;
+        }
+        let to = aside.join(r);
+        fs::create_dir_all(to.parent().unwrap_or(aside)).map_err(|e| e.to_string())?;
+        fs::rename(&from, &to).map_err(|e| format!("{l}: {e}"))?;
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// Puts a package's files over a build. Every file it replaces moves to `keep` first; the ones
+/// that weren't there are added to `added`.
+fn install_over(pkg: &Path, rel: &Path, dir: &Path, keep: &Path, added: &mut Vec<PathBuf>) -> Result<u32, String> {
     let mut n = 0;
     for e in fs::read_dir(pkg.join(rel)).map_err(|e| e.to_string())?.flatten() {
         let r = rel.join(e.file_name());
         if e.path().is_dir() {
-            n += install_over(pkg, &r, dir, keep)?;
+            n += install_over(pkg, &r, dir, keep, added)?;
             continue;
         }
         let dst = dir.join(&r);
@@ -409,6 +502,8 @@ fn install_over(pkg: &Path, rel: &Path, dir: &Path, keep: &Path) -> Result<u32, 
             let k = keep.join(&r);
             fs::create_dir_all(k.parent().unwrap_or(keep)).map_err(|e| e.to_string())?;
             fs::rename(&dst, &k).map_err(|e| format!("{}: {e}", r.display()))?;
+        } else if !is_users(&r) {
+            added.push(r.clone());
         }
         fs::create_dir_all(dst.parent().unwrap_or(dir)).map_err(|e| e.to_string())?;
         fs::copy(e.path(), &dst).map_err(|e| format!("{}: {e}", r.display()))?;
@@ -430,6 +525,15 @@ fn put_back(keep: &Path, rel: &Path, dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The build's save, backed up before an update in place. If that fails, nothing is updated.
+fn back_up_save(state: &AppState, fork: &Fork, to: &str, log: &dyn Fn(String)) -> Result<(), String> {
+    let lib = state.lib.lock().unwrap().clone();
+    if crate::saves::before_update(&state.data_dir, &lib, fork, to).map_err(|e| format!("{e}: nothing was updated"))? {
+        log("the save is backed up (Saves tab)".into());
+    }
+    Ok(())
+}
+
 /// An update of a build that came from a release download.
 fn update_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork, src: &Source, as_new: Option<&AsNew>) -> Result<String, String> {
     let log = |t: String| say(app, state, &fork.id, "info", t);
@@ -439,14 +543,20 @@ fn update_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &
     let (rel, asset, pkg) = runtimes::fetch_package(&repo, None, None, &work, &log)?;
     let dir = PathBuf::from(&fork.path);
     let keep = dir.join("update-backup").join(&src.branch);
+    // A package with its own version file says its version itself.
+    let own_label = ["BUILD.txt", "VERSION"].iter().any(|f| pkg.join(f).is_file());
+    let line = release_line(&repo, &rel.tag, &asset.name);
     let source = Source { previous: target.is_none().then(|| keep.to_string_lossy().into_owned()), ..runtimes::release_source(&src.repo, &rel.tag, &asset.name) };
     let msg = if let (Some(to), Some(n)) = (&target, as_new) {
         log(format!("copying {} to {}…", fork.name, to.display()));
         let exe = crate::mods::game_exe(fork).and_then(|e| e.strip_prefix(&dir).ok().map(Path::to_path_buf)).unwrap_or_default();
         let res = copy_build(&dir, to, n.carry_cache, &exe).and_then(|_| {
             let k = to.join("update-backup").join(&src.branch);
-            install_over(&pkg, Path::new(""), to, &k)?;
+            install_over(&pkg, Path::new(""), to, &k, &mut vec![])?;
             let _ = fs::remove_dir_all(to.join("update-backup")); // the old build itself is the backup
+            if !own_label {
+                relabel(to, &repo, &line)?;
+            }
             let mut f = crate::detect::detect(&to.to_string_lossy())?.fork;
             f.source = Some(source);
             f.default_mode = fork.default_mode.clone();
@@ -459,11 +569,30 @@ fn update_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &
         }
         format!("{} installed as a new build; {} stays as it was", rel.tag, fork.name)
     } else {
+        back_up_save(state, fork, &rel.tag, &log)?;
+        let list = added_list(&keep);
         let _ = fs::remove_dir_all(&keep);
-        match install_over(&pkg, Path::new(""), &dir, &keep) {
+        let _ = fs::remove_file(&list);
+        let mut added = vec![];
+        let res = install_over(&pkg, Path::new(""), &dir, &keep, &mut added).and_then(|n| {
+            if !own_label {
+                let k = keep.join("BUILD.txt");
+                if dir.join("BUILD.txt").is_file() && !k.exists() {
+                    fs::create_dir_all(&keep).and_then(|_| fs::copy(dir.join("BUILD.txt"), &k)).map_err(|e| format!("keeping BUILD.txt: {e}"))?;
+                }
+                relabel(&dir, &repo, &line)?;
+            }
+            Ok(n)
+        });
+        let names: Vec<String> = added.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+        if !names.is_empty() {
+            let _ = fs::create_dir_all(&keep);
+            let _ = store::write_atomic(&list, names.join("\n").as_bytes(), false);
+        }
+        match res {
             Ok(n) => log(format!("{n} files installed; the ones replaced are in update-backup\\{}", src.branch)),
             Err(e) => {
-                let back = put_back(&keep, Path::new(""), &dir);
+                let back = take_out(&list, &dir, &dir.join("update-backup").join(format!("{}-removed", rel.tag))).and_then(|_| put_back(&keep, Path::new(""), &dir));
                 return Err(format!("{e}: {}", if back.is_ok() { "the old version was put back" } else { "the old files are in update-backup" }));
             }
         }
@@ -471,6 +600,7 @@ fn update_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &
         let mut lib = state.lib.lock().unwrap();
         if let Some(f) = lib.forks.iter_mut().find(|f| f.id == fork.id) {
             f.source = Some(source);
+            f.name = rename_version(&f.name, &src.branch, &rel.tag);
             if let Ok(d) = crate::detect::detect(&fork.path) {
                 f.version = d.fork.version.or(Some(rel.tag.clone()));
             }
@@ -575,6 +705,9 @@ fn update<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork, as
             return Err(e);
         }
     }
+    if target.is_none() {
+        back_up_save(state, fork, &new, &log)?;
+    }
     let dest = dir.join(&src.dest);
     let built = repo.join(&src.artifact);
     if built != dest {
@@ -662,10 +795,16 @@ pub fn rollback(state: &AppState, fork_id: &str) -> Result<String, String> {
     let prev = PathBuf::from(src.previous.clone().ok_or("no earlier build kept")?);
     if src.track == "release" && prev.is_dir() {
         let dir = PathBuf::from(&f.path);
-        put_back(&prev, Path::new(""), &dir)?;
         let tag = prev.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        // What the update added goes first: a newer file left among the old ones can be picked up by the old exe.
+        let list = added_list(&prev);
+        take_out(&list, &dir, &prev.with_file_name(format!("{}-removed", src.branch)))?;
+        put_back(&prev, Path::new(""), &dir)?;
+        let _ = fs::remove_file(&list);
+        f.name = rename_version(&f.name, &src.branch, &tag);
         src.branch = tag.clone();
         src.previous = None;
+        repair_label(&dir, src); // updates before 0.1.3 kept no BUILD.txt
         f.version = crate::detect::detect(&f.path).ok().and_then(|d| d.fork.version).or(Some(tag.clone()));
         let _ = store::save(&state.data_dir, &lib);
         return Ok(format!("rolled back to {tag}"));
@@ -932,11 +1071,135 @@ mod flow_tests {
             put(p, s);
         }
         let (b, keep) = (root.join("b"), root.join("b/update-backup/v1"));
-        assert_eq!(install_over(&root.join("p"), Path::new(""), &b, &keep).unwrap(), 2);
+        let mut added = vec![];
+        assert_eq!(install_over(&root.join("p"), Path::new(""), &b, &keep, &mut added).unwrap(), 2);
+        assert_eq!(added, [PathBuf::from(r"bin\new.dll")], "only what wasn't there");
         let get = |p: &str| fs::read_to_string(b.join(p)).unwrap();
         assert_eq!((get("bin/larp.exe"), get("options.ini"), get("data/x/save"), get("bin/new.dll")), ("2".into(), "mine".into(), "mine".into(), "n".into()));
         put_back(&keep, Path::new(""), &b).unwrap();
         assert_eq!(get("bin/larp.exe"), "1");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    fn release_build(root: &Path, files: &[(&str, &str)], branch: &str, name: &str) -> (Arc<AppState>, PathBuf) {
+        let _ = fs::remove_dir_all(root);
+        let dir = root.join("Vodka-0.7.0");
+        for (p, s) in files {
+            fs::create_dir_all(dir.join(p).parent().unwrap()).unwrap();
+            fs::write(dir.join(p), s).unwrap();
+        }
+        let mut f = crate::detect::detect(dir.to_str().unwrap()).unwrap().fork;
+        f.id = "v".into();
+        f.name = name.into();
+        f.source = Some(runtimes::release_source("https://github.com/o/vodka", branch, "vodka-win64.zip"));
+        (Arc::new(AppState::new(root.join("data"), Library { version: 1, forks: vec![f], selected: None, settings: Default::default() })), dir)
+    }
+
+    #[test]
+    fn names_follow_only_their_own_version() {
+        for (name, want) in [
+            ("Vodka 0.7.0", "Vodka 0.7.2"),
+            ("Vodka v0.7.0 (mine)", "Vodka v0.7.2 (mine)"),
+            ("Vodka-0.7.0", "Vodka-0.7.2"),
+            ("My vodka", "My vodka"),
+            ("Vodka 10.7.0", "Vodka 10.7.0"),
+            ("Vodka 0.7.01", "Vodka 0.7.01"),
+            ("Vodka 0.7.0.1", "Vodka 0.7.0.1"),
+            ("Vodka 0.7.0-rc1", "Vodka 0.7.0-rc1"),
+            ("0.7.00.7.0", "0.7.00.7.0"),
+        ] {
+            assert_eq!(rename_version(name, "v0.7.0", "v0.7.2"), want);
+        }
+        assert_eq!(rename_version("Build 7", "7", "8"), "Build 7", "a plain number is not a version");
+        assert_eq!(rename_version("Vodka 0.7.0", "v0.7.0", "nightly"), "Vodka 0.7.0");
+    }
+
+    /// A label left behind by 0.1.2 is corrected at the start; one the player wrote is not.
+    #[test]
+    fn stale_labels_are_repaired_and_own_ones_kept() {
+        let root = std::env::temp_dir().join(format!("mist-label-{}", std::process::id()));
+        let (state, dir) = release_build(&root, &[("vodka.exe", "3"), ("BUILD.txt", "o/vodka v0.7.0 from its release page, vodka-win64.zip\r\nmy note\r\n")], "v0.7.3", "Vodka 0.7.2");
+        state.lib.lock().unwrap().forks[0].source.as_mut().unwrap().previous = Some(dir.join("update-backup").join("v0.7.2").to_string_lossy().into());
+        assert!(crate::refresh_forks(&state));
+        let f = state.lib.lock().unwrap().forks[0].clone();
+        assert_eq!((f.name.as_str(), f.version.as_deref()), ("Vodka 0.7.3", Some("o/vodka v0.7.3 from its release page, vodka-win64.zip")));
+        assert_eq!(fs::read_to_string(dir.join("BUILD.txt")).unwrap(), "o/vodka v0.7.3 from its release page, vodka-win64.zip\r\nmy note\r\n");
+
+        // A name given back by hand stays: only a wrong label sets off the repair.
+        state.lib.lock().unwrap().forks[0].name = "Vodka 0.7.2".into();
+        crate::refresh_forks(&state);
+        assert_eq!(state.lib.lock().unwrap().forks[0].name, "Vodka 0.7.2");
+        for own in ["VODKA - mine, v0.7.0\r\n", "other/vodka v0.7.0 from its release page, x.zip\r\n"] {
+            fs::write(dir.join("BUILD.txt"), own).unwrap();
+            crate::refresh_forks(&state);
+            assert_eq!(fs::read_to_string(dir.join("BUILD.txt")).unwrap(), own);
+        }
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Roll back gives the old files, label and name back, takes out what the update added, and
+    /// leaves the player's files and anything outside the build alone.
+    #[test]
+    fn roll_back_of_a_release_leaves_nothing_of_the_new_one() {
+        let root = std::env::temp_dir().join(format!("mist-back-{}", std::process::id()));
+        let (state, dir) = release_build(&root, &[
+            ("vodka.exe", "new"), ("shader-replace/a.cbvs", "new"), ("mods/my.dll", "mine"),
+            ("BUILD.txt", "o/vodka v0.7.2 from its release page, vodka-win64.zip\r\n"),
+            ("update-backup/v0.7.0/vodka.exe", "old"),
+            ("update-backup/v0.7.0/BUILD.txt", "o/vodka v0.7.0 from its release page, vodka-win64.zip\r\n"),
+            ("update-backup/v0.7.0.added.txt", "shader-replace\\a.cbvs\nmods\\my.dll\n..\\outside.txt\n"),
+        ], "v0.7.2", "Vodka 0.7.2");
+        fs::write(root.join("outside.txt"), "x").unwrap();
+        state.lib.lock().unwrap().forks[0].source.as_mut().unwrap().previous = Some(dir.join("update-backup").join("v0.7.0").to_string_lossy().into());
+        rollback(&state, "v").unwrap();
+        let f = state.lib.lock().unwrap().forks[0].clone();
+        assert_eq!((f.name.as_str(), f.source.unwrap().branch.as_str()), ("Vodka 0.7.0", "v0.7.0"));
+        assert!(f.version.unwrap().starts_with("o/vodka v0.7.0 "));
+        assert_eq!(fs::read_to_string(dir.join("vodka.exe")).unwrap(), "old");
+        assert!(!dir.join("shader-replace/a.cbvs").exists() && dir.join("update-backup/v0.7.2-removed/shader-replace/a.cbvs").is_file());
+        assert!(dir.join("mods/my.dll").is_file() && root.join("outside.txt").is_file());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// The whole way with VODKA's real download: in place, back, and as a new build.
+    #[test]
+    #[ignore]
+    fn real_release_update() {
+        let root = std::env::temp_dir().join(format!("mist-real-upd-{}", std::process::id()));
+        let label = "skuza-oss/vodka v0.0.1 from its release page, vodka-win64.zip\r\n";
+        let (state, dir) = release_build(&root, &[
+            ("vodka.exe", "old"), ("BUILD.txt", label), ("bindings.ini", "mine"), ("mods/my.dll", "mine"), ("cache/c", "c"),
+            ("data/7952987A/saves/s1", "save"),
+        ], "v0.0.1", "Vodka 0.0.1");
+        for f in runtimes::missing(&state.lib.lock().unwrap().forks[0]) {
+            println!("missing in the test build: {f}");
+        }
+        state.lib.lock().unwrap().forks[0].source = Some(runtimes::release_source("https://github.com/skuza-oss/vodka", "v0.0.1", "vodka-win64.zip"));
+        let app = tauri::test::mock_app();
+        let now = || state.lib.lock().unwrap().forks[0].clone();
+        let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
+
+        println!("{}", update(app.handle(), &state, &now(), Some(&AsNew { name: "Vodka Two".into(), carry_cache: false })).unwrap());
+        let two = state.lib.lock().unwrap().forks[1].clone();
+        let tag = two.source.as_ref().unwrap().branch.clone();
+        assert!(two.version.as_deref().unwrap().starts_with(&format!("skuza-oss/vodka {tag} ")) && two.name == "Vodka Two");
+        assert_eq!((read("vodka.exe").as_str(), read("BUILD.txt").as_str()), ("old", label), "the old build is untouched");
+
+        println!("{}", update(app.handle(), &state, &now(), None).unwrap());
+        let f = now();
+        assert_eq!(f.name, format!("Vodka {}", tag.trim_start_matches('v')));
+        assert!(f.version.unwrap().starts_with(&format!("skuza-oss/vodka {tag} ")) && read("BUILD.txt").contains(&tag));
+        assert!(fs::metadata(dir.join("vodka.exe")).unwrap().len() > 1_000_000 && dir.join("shader-replace").is_dir());
+        assert_eq!((read("bindings.ini").as_str(), read("mods/my.dll").as_str(), read("data/7952987A/saves/s1").as_str()), ("mine", "mine", "save"));
+        let b = crate::saves::backups(&state.data_dir);
+        assert!(b.len() == 1 && b[0].reason.contains(&tag) && Path::new(&b[0].path).join("saves/s1").is_file());
+
+        println!("{}", rollback(&state, "v").unwrap());
+        let f = now();
+        assert_eq!((f.name.as_str(), read("vodka.exe").as_str(), read("BUILD.txt").as_str()), ("Vodka 0.0.1", "old", label));
+        let left = fs::read_dir(dir.join("shader-replace")).map(|d| d.flatten().filter(|e| e.path().is_file()).count()).unwrap_or(0);
+        assert_eq!(left, 0, "no new shader is left among the old files");
+        assert_eq!(read("mods/my.dll"), "mine");
         let _ = fs::remove_dir_all(&root);
     }
 }

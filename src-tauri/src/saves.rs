@@ -221,6 +221,12 @@ fn backup(data: &Path, lib: &Library, loc: &Location, reason: &str) -> Result<Op
     Ok(Some(meta.path))
 }
 
+/// A backup of the build's save before an update. False when it has none yet.
+pub fn before_update(data: &Path, lib: &Library, fork: &Fork, version: &str) -> Result<bool, String> {
+    let Some(loc) = locations(lib).into_iter().find(|l| l.fork_ids.contains(&fork.id)) else { return Ok(false) };
+    Ok(backup(data, lib, &loc, &format!("before the update to {version}"))?.is_some())
+}
+
 fn prune(dir: &Path, keep: usize) {
     let mut all: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
     all.sort();

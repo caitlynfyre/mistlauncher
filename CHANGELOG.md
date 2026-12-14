@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Fixed: after updating a build that came from a release download, the line under its name still showed the old version. Labels left wrong by earlier versions are corrected at the next start; a `BUILD.txt` you wrote yourself stays as it is.
+- A build named after its version, like "Vodka 0.7.0", now follows updates and Roll back. Other names and all folder names stay.
+- **Roll back** also takes out the files an update added, instead of leaving them among the old ones. They are kept in `update-backup`.
+- Your save is backed up before an update in place. If that fails, nothing is updated.
+
 ## 0.1.2
 
 - VODKA builds get their `series-s.cmd`, `series-x.cmd` and start script when they are installed or added, not at the first Play. Builds installed earlier get them at the next start of Mist Launcher. The files start the game without `vodka-launcher.exe`, also without Mist Launcher.

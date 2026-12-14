@@ -60,4 +60,4 @@ The old build is then marked **Keep at this version** (pencil button > Propertie
 
 If you have your own commits in a build's source, they are put back on top of the new code. If both changed the same lines, the update stops and nothing changes.
 
-Roll back restores the program files that were replaced. Your saves are separate: their backups are in the Saves tab.
+Roll back restores the program files that were replaced and moves the ones the update added to `update-backup`. Your saves are separate: an update in place backs them up first, and the backups are in the Saves tab.
