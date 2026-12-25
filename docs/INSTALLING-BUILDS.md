@@ -60,6 +60,8 @@ The old build is then marked **Keep at this version** (pencil button > Propertie
 
 Did the project move? **Edit address** (Overview > Updates) takes its new page, on GitHub or a site that runs Forgejo or Gitea. The launcher checks that it has a release first. Updates are programs that run on your PC, so only use an address you trust.
 
+A build you added by hand can follow a project's releases too: **Add address** takes the project page, and the build counts as the release that matches its version. **Remove address** (under Edit address) stops all update checks for a build. Files kept by earlier updates stay in its `update-backup` folder.
+
 If you have your own commits in a build's source, they are put back on top of the new code. If both changed the same lines, the update stops and nothing changes.
 
 Roll back restores the program files that were replaced and moves the ones the update added to `update-backup`. Your saves are separate: an update in place backs them up first, and the backups are in the Saves tab.

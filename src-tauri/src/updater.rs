@@ -206,6 +206,38 @@ pub fn new_address(src: &Source, link: &str) -> Result<Source, String> {
     })
 }
 
+/// A first address for a build that has none (added or installed by hand): the build counts as the release
+/// whose tag matches its version, and updates take that release's zip. `link` as in [`new_address`].
+pub fn first_address(version: Option<&str>, link: &str) -> Result<Source, String> {
+    let (url, _) = crate::autobuild::split_link(link);
+    let url = url.trim_end_matches('/').trim_end_matches(".git").to_string();
+    let repo = net::release_repo(&url).ok_or("that isn't a project link: use https://site/owner/project")?;
+    let rel = net::release(&repo, None)?.ok_or_else(|| format!("{repo} has no releases"))?;
+    first_source(&url, version, &rel)
+}
+
+/// The tag a build of `version` has in releases tagged like `latest`, and the zip updates take.
+fn first_source(url: &str, version: Option<&str>, latest: &net::Release) -> Result<Source, String> {
+    let zips: Vec<&str> = latest.assets.iter().map(|a| a.name.as_str()).filter(|n| n.to_lowercase().ends_with(".zip")).collect();
+    let zip = match zips.as_slice() {
+        [] => return Err(format!("{} has no zip to update from", latest.tag)),
+        [one] => *one,
+        more => more.iter().find(|n| n.to_lowercase().contains("win64") || n.to_lowercase().contains("windows")).copied()
+            .ok_or_else(|| format!("{} has several zips ({}): add the build from its release link instead", latest.tag, more.join(", ")))?,
+    };
+    let bare = |t: &str| t.trim().trim_start_matches(['v', 'V']).to_string();
+    // Without a version the build is taken as older than every release, so the newest is offered.
+    let tag = match version.map(str::trim).filter(|v| !v.is_empty()) {
+        Some(v) if bare(v) == bare(&latest.tag) => latest.tag.clone(),
+        Some(v) if latest.tag.starts_with(['v', 'V']) => format!("v{}", bare(v)),
+        Some(v) => bare(v),
+        None => String::new(),
+    };
+    let mut src = crate::runtimes::release_source(url, &tag, zip);
+    src.available = Some(latest.tag.clone()).filter(|t| *t != tag);
+    Ok(src)
+}
+
 /// Checks every fork with a source; returns true if anything changed.
 pub fn check_all(state: &AppState) -> bool {
     let forks: Vec<(String, Source)> = {
@@ -871,6 +903,27 @@ pub fn rollback(state: &AppState, fork_id: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_address_matches_the_build_to_a_release() {
+        let rel = |tag: &str, names: &[&str]| net::Release {
+            tag: tag.into(),
+            page: String::new(),
+            notes: String::new(),
+            assets: names.iter().map(|n| net::Asset { name: n.to_string(), url: String::new(), size: 1, sha256: None }).collect(),
+        };
+        let url = "https://example.org/owner/game";
+        let s = first_source(url, Some("1.2.0"), &rel("v1.2.0", &["game-win64.zip", "notes.txt"])).unwrap();
+        assert_eq!((s.track.as_str(), s.branch.as_str(), s.artifact.as_str(), s.available.as_deref()), ("release", "v1.2.0", "game-win64.zip", None));
+        let s = first_source(url, Some("1.1.0"), &rel("v1.2.0", &["game-win64.zip"])).unwrap();
+        assert_eq!((s.branch.as_str(), s.available.as_deref()), ("v1.1.0", Some("v1.2.0")));
+        let s = first_source(url, Some("v2.0"), &rel("2.1", &["a.zip"])).unwrap();
+        assert_eq!((s.branch.as_str(), s.available.as_deref()), ("2.0", Some("2.1")));
+        let s = first_source(url, None, &rel("v3", &["game-linux.zip", "game-windows.zip"])).unwrap();
+        assert_eq!((s.branch.as_str(), s.artifact.as_str(), s.available.as_deref()), ("", "game-windows.zip", Some("v3")));
+        assert!(first_source(url, Some("1"), &rel("v1", &["src.tar.gz"])).is_err());
+        assert!(first_source(url, Some("1"), &rel("v1", &["a.zip", "b.zip"])).is_err());
+    }
 
     fn temp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("mist-{name}-{}", std::process::id()));

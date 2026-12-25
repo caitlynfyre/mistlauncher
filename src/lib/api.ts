@@ -220,6 +220,7 @@ export const api = {
   startUpdate: (id: string, asNew: { name: string; carryCache: boolean } | null) => invoke<void>("start_update", { id, asNew }),
   rollback: (id: string) => invoke<string>("rollback", { id }),
   setAddress: (id: string, url: string) => invoke<Library>("set_address", { id, url }),
+  removeAddress: (id: string) => invoke<Library>("remove_address", { id }),
   setSource: (id: string, source: Source | null) => invoke<Library>("set_source", { id, source }),
   detectSource: (id: string) => invoke<Source | null>("detect_source", { id }),
   stop: () => invoke<void>("stop"),

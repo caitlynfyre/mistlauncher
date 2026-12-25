@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { open as pickDir } from "@tauri-apps/plugin-dialog"
-import { FolderOpen, GitBranch, Loader2, RotateCcw, Search, Undo2 } from "lucide-react"
+import { FolderOpen, GitBranch, Link2, Loader2, RotateCcw, Search, Undo2, Unlink } from "lucide-react"
 import { api, errText, fmtAgo, type Fork, type Library, type Source } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,10 +28,25 @@ export function SourcePanel({
   const [checking, setChecking] = useState(false)
   const [address, setAddress] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  // The address form is open for a release build (edit or remove) or a build with no source yet (add).
+  const addressForm = address !== null && (release || !src)
   useEffect(() => {
     setAddress(null)
     setEdit(null)
+    setRemoving(false)
   }, [fork.id])
+
+  const removeAddress = async () => {
+    try {
+      onLib(await api.removeAddress(fork.id))
+      setAddress(null)
+      setRemoving(false)
+      notify("Address removed: this build is no longer checked for updates")
+    } catch (e) {
+      notify(errText(e), true)
+    }
+  }
 
   const saveAddress = async () => {
     if (!address?.trim() || saving) return
@@ -41,7 +56,8 @@ export function SourcePanel({
       onLib(l)
       setAddress(null)
       const s = l.forks.find((f) => f.id === fork.id)?.source
-      notify(s?.available ? `Address changed. Update available: ${s.available}` : "Address changed. Up to date")
+      const what = src ? "Address changed" : "Address added"
+      notify(s?.available ? `${what}. Update available: ${s.available}` : `${what}. Up to date`)
     } catch (e) {
       notify(errText(e), true)
     }
@@ -108,7 +124,12 @@ export function SourcePanel({
               <GitBranch /> Edit address
             </Button>
           )}
-          {!edit && src?.track !== "release" && (
+          {!src && !edit && address === null && (
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddress("")}>
+              <Link2 /> Add address
+            </Button>
+          )}
+          {!edit && !addressForm && src?.track !== "release" && (
             <Button size="sm" variant="ghost" onClick={() => setEdit(src ?? { ...empty })}>
               <GitBranch /> {src ? "Edit" : "Link a repo"}
             </Button>
@@ -116,7 +137,7 @@ export function SourcePanel({
         </div>
       </div>
 
-      {release && address !== null ? (
+      {addressForm ? (
         <form
           className="space-y-3"
           onSubmit={(e) => {
@@ -128,10 +149,29 @@ export function SourcePanel({
             <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="https://github.com/owner/project" className="font-mono text-xs" autoFocus />
           </Field>
           <p className="text-xs text-muted-foreground">
-            GitHub, or a site that runs Forgejo or Gitea. Updates are programs that run on your PC: only use an address you trust.
+            GitHub, or a site that runs Forgejo or Gitea, where the build's releases come as a zip. Updates are programs that run on your PC: only use an address you trust.
+            {!src && " The build counts as the release that matches its version."}
           </p>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setAddress(null)}>
+          {removing && (
+            <p className="text-xs text-destructive">
+              This build will no longer be checked or updated{src?.previous ? ", and Roll back goes away (the earlier files stay in its update-backup folder)" : ""}. You can add an address again later.
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            {release && (
+              <Button type="button" variant="ghost" size="sm" className="mr-auto text-destructive" disabled={saving || busy} onClick={() => (removing ? void removeAddress() : setRemoving(true))}>
+                <Unlink /> {removing ? "Yes, remove address" : "Remove address"}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAddress(null)
+                setRemoving(false)
+              }}
+            >
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={!address.trim() || saving || busy}>
@@ -238,7 +278,8 @@ export function SourcePanel({
         </dl>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Not linked to a git repo{fork.family === "gimzzy" ? " (this build came from a zip)" : ""}. Link its source to get an Update button when there's new code.
+          No update address. <b className="font-medium text-foreground">Add address</b> to follow a project's release downloads, or{" "}
+          <b className="font-medium text-foreground">Link a repo</b> to build it from its source{fork.family === "gimzzy" ? " (this build came from a zip)" : ""}.
         </p>
       )}
     </section>

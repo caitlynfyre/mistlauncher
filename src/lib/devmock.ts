@@ -223,7 +223,12 @@ export function installDevMock() {
           return lib
         }
         case "set_address": {
-          lib = { ...lib, forks: lib.forks.map((x) => (x.id === a.id && x.source ? { ...x, source: { ...x.source, repo: a.url as string, lastError: null } } : x)) }
+          const fresh: Source = { repo: a.url as string, remote: "", track: "release", branch: "v1.0.0", build: "", artifact: "game-win64.zip", dest: "", available: null, lastError: null, lastCheck: Math.floor(Date.now() / 1000) }
+          lib = { ...lib, forks: lib.forks.map((x) => (x.id === a.id ? { ...x, source: x.source ? { ...x.source, repo: a.url as string, lastError: null } : fresh } : x)) }
+          return lib
+        }
+        case "remove_address": {
+          lib = { ...lib, forks: lib.forks.map((x) => (x.id === a.id ? { ...x, source: null } : x)) }
           return lib
         }
         case "launch": {

@@ -3,6 +3,7 @@
 ## 0.1.6
 
 - **Edit address** (Overview > Updates): change where a build that came from a release download gets its updates, for a project that moved.
+- **Add address** for a build with none, such as one added by hand: it then follows that project's release downloads. **Remove address** stops update checks for a build.
 - Release downloads also work from sites that run Forgejo or Gitea. Their files are checked against the release's own `SHA256SUMS.txt`; without a checksum nothing is installed.
 - Downloads show how far they are, continue after a broken connection, and aren't repeated when an update failed after downloading.
 

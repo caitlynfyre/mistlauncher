@@ -849,13 +849,29 @@ fn set_source(state: St, id: String, source: Option<Source>) -> Result<Library, 
 /// Where a build that came from a release download gets its updates.
 #[tauri::command(async)]
 fn set_address(state: St, id: String, url: String) -> Result<Library, String> {
-    let src = fork_of(&state, &id)?.source.filter(|s| s.track == "release").ok_or("this build didn't come from a release download")?;
-    let new = updater::new_address(&src, &url)?;
+    let fork = fork_of(&state, &id)?;
+    let new = match &fork.source {
+        Some(src) if src.track == "release" => updater::new_address(src, &url)?,
+        Some(_) => return Err("this build is updated from its source folder: use Edit".into()),
+        None => updater::first_address(fork.version.as_deref(), &url)?,
+    };
     if state.updating.lock().unwrap().is_some() {
         return Err("a build is being updated: wait for it".into());
     }
     let mut lib = state.lib.lock().unwrap();
     lib.forks.iter_mut().find(|f| f.id == id).ok_or("no such build")?.source = Some(new);
+    save(&state, &lib)
+}
+
+/// Takes away where a build gets its updates: no more checks or updates for it. Files kept by
+/// earlier updates stay in its update-backup folder.
+#[tauri::command(async)]
+fn remove_address(state: St, id: String) -> Result<Library, String> {
+    if state.updating.lock().unwrap().is_some() {
+        return Err("a build is being updated: wait for it".into());
+    }
+    let mut lib = state.lib.lock().unwrap();
+    lib.forks.iter_mut().find(|f| f.id == id).ok_or("no such build")?.source = None;
     save(&state, &lib)
 }
 
@@ -980,6 +996,7 @@ fn main() {
             rollback,
             set_source,
             set_address,
+            remove_address,
             detect_source,
             builds_dir,
             mods_list,
