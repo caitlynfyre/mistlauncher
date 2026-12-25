@@ -171,6 +171,21 @@ pub fn say<R: Runtime>(app: &AppHandle<R>, state: &AppState, fork_id: &str, lvl:
     publish(app, state, fork_id, vec![Line { src: "sys", lvl, text: text.into() }]);
 }
 
+fn start_discord<R: Runtime>(app: &AppHandle<R>, state: &AppState, fork: &Fork) -> Option<crate::discord::Helper> {
+    match crate::discord::start(&state.data_dir, fork) {
+        Ok(h) => {
+            if h.is_some() {
+                say(app, state, &fork.id, "info", "Discord status: on until the game ends");
+            }
+            h
+        }
+        Err(e) => {
+            say(app, state, &fork.id, "warn", format!("Discord status: off, {e}"));
+            None
+        }
+    }
+}
+
 pub fn history(state: &AppState, fork_id: &str) -> Vec<Line> {
     state.console.lock().unwrap().get(fork_id).map(|q| q.iter().cloned().collect()).unwrap_or_default()
 }
@@ -619,6 +634,7 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork
         });
     }
     thread::spawn(move || {
+        let discord = start_discord(&app, &state, &fork);
         let status = child.wait().ok();
         // The script can end while the game it started still runs: wait for the game's own
         // processes. Anything else the game opened (Discord, a browser) doesn't count.
@@ -632,6 +648,9 @@ pub fn launch<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork
                 break;
             }
             thread::sleep(Duration::from_millis(500));
+        }
+        if let Some(d) = discord {
+            d.finish();
         }
         let stopped = stop.load(Ordering::Acquire);
         done.store(true, Ordering::Release);
@@ -768,8 +787,12 @@ pub fn recover<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>) {
     let app = app.clone();
     let state = state.clone();
     thread::spawn(move || {
+        let discord = start_discord(&app, &state, &fork);
         while !stop.load(Ordering::Acquire) && !procs::from_dir(&dir).is_empty() {
             thread::sleep(Duration::from_secs(1));
+        }
+        if let Some(d) = discord {
+            d.finish();
         }
         let stopped = stop.load(Ordering::Acquire);
         done.store(true, Ordering::Release);
@@ -878,6 +901,54 @@ exit $(if ($env:FAKE_EXIT) { [int]$env:FAKE_EXIT } else { 3 })
             assert!(t.elapsed() < Duration::from_secs(60), "run did not end");
             thread::sleep(Duration::from_millis(100));
         }
+    }
+
+    /// The Rich Presence helper starts and ends with a game. Needs Python and the mod's helper:
+    /// DRP_DIR=<folder with gta6_rpc.py> cargo test discord_helper -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn discord_helper_follows_the_game() {
+        let root = std::env::temp_dir().join(format!("mist-drp-e2e-{}", std::process::id()));
+        let dir = fake_build(&root);
+        let data = root.join("launcher-data");
+        let home = data.join("discord-rpc");
+        fs::create_dir_all(&home).unwrap();
+        for f in ["gta6_rpc.py", "config.json", "places.json"] {
+            fs::copy(Path::new(&std::env::var("DRP_DIR").unwrap()).join(f), home.join(f)).unwrap();
+        }
+        let app = tauri::test::mock_app();
+        let fork = crate::detect::detect(&dir).unwrap().fork;
+        let state = Arc::new(AppState::new(
+            data.clone(),
+            store::Library { version: 1, forks: vec![fork.clone()], selected: None, settings: Default::default() },
+        ));
+        state.lib.lock().unwrap().settings.console_window = false;
+        std::env::set_var("FAKE_SECONDS", "5");
+        std::env::set_var("FAKE_EXIT", "0");
+        let pythons = || -> Vec<u32> { procs::all().into_iter().filter(|(_, n)| n.eq_ignore_ascii_case("pythonw.exe")).map(|(p, _)| p).collect() };
+        let before = pythons();
+        let new = || pythons().into_iter().filter(|p| !before.contains(p)).count();
+
+        // Without the script in the build nothing is started.
+        launch(app.handle(), &state, &fork, "series-s").unwrap();
+        thread::sleep(Duration::from_secs(3));
+        assert_eq!(new(), 0, "not wanted");
+        wait_idle(&state);
+
+        let scripts = Path::new(&dir).join("bin").join("scripts");
+        fs::create_dir_all(&scripts).unwrap();
+        fs::write(scripts.join("discord_rpc.luau"), "").unwrap();
+        let t = Instant::now();
+        launch(app.handle(), &state, &fork, "series-s").unwrap();
+        thread::sleep(Duration::from_secs(3));
+        assert_eq!(new(), 1, "runs with the game");
+        wait_idle(&state);
+        assert!(t.elapsed() < Duration::from_secs(15), "the helper doesn't hold the run open");
+        thread::sleep(Duration::from_secs(8));
+        assert_eq!(new(), 0, "ends after the game");
+        let said: Vec<String> = history(&state, &fork.id).into_iter().map(|l| l.text).collect();
+        assert!(said.iter().any(|l| l.contains("Discord status: on")), "{said:?}");
+        let _ = fs::remove_dir_all(&root);
     }
 
     /// Opens console windows for a few seconds: leave the keyboard alone. cargo test fake_fork -- --ignored --nocapture

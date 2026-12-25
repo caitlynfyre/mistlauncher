@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { AlertTriangle, FileText, FolderOpen, History, Loader2, Lock, Search } from "lucide-react"
+import { AlertTriangle, FileText, FolderOpen, History, Info, Loader2, Lock, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { api, errText, fmtWhen, type Fork, type IniEntry, type IniFile, type IniSnapshot } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -166,6 +166,12 @@ export function IniEditor({
       {running && (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-card/60 px-4 py-2.5 text-sm text-muted-foreground">
           <Lock className="size-4" /> The game is running: settings are read-only until it closes.
+        </div>
+      )}
+
+      {file?.note && (
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-card/60 px-4 py-2.5 text-sm text-muted-foreground">
+          <Info className="size-4 shrink-0" /> {file.note}
         </div>
       )}
 

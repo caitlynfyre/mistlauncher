@@ -36,7 +36,7 @@ Settings > **Folder for new builds**. Until you pick one, it is the folder next 
 
 ## Builds with their own launcher
 
-VODKA and DILIH come with a launcher program. Mist Launcher starts the game part directly with the same options, so theirs never opens. Those options are in the Game settings tab. VODKA builds also get a `series-s.cmd` and `series-x.cmd` in their folder that do the same by double-click.
+VODKA and DILIH come with a launcher program. Mist Launcher starts the game part directly with the same options, so theirs never opens. Those options are in the Game settings tab. For VODKA 0.9.0 and later, Mist Launcher asks `vodka-launcher.exe` for its start plan without opening its window, so even options newer than Mist Launcher are passed to the game. Set `MIST_VODKA_OWN_RULES=1` to use Mist Launcher's own rules instead. VODKA builds also get a `series-s.cmd` and `series-x.cmd` in their folder that do the same by double-click.
 
 Paid add-ons of the game are off by default. Turn them on only if you own them.
 
@@ -57,6 +57,8 @@ The Update button appears when the project has something newer. You choose:
 | Disk space | Little | As much as the build, plus the cache if you copy it |
 
 The old build is then marked **Keep at this version** (pencil button > Properties), so update checks skip it. Switch that off to follow updates again.
+
+Did the project move? **Edit address** (Overview > Updates) takes its new page, on GitHub or a site that runs Forgejo or Gitea. The launcher checks that it has a release first. Updates are programs that run on your PC, so only use an address you trust.
 
 If you have your own commits in a build's source, they are put back on top of the new code. If both changed the same lines, the update stops and nothing changes.
 

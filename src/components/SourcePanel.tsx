@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { open as pickDir } from "@tauri-apps/plugin-dialog"
 import { FolderOpen, GitBranch, Loader2, RotateCcw, Search, Undo2 } from "lucide-react"
 import { api, errText, fmtAgo, type Fork, type Library, type Source } from "@/lib/api"
@@ -26,6 +26,27 @@ export function SourcePanel({
   const release = src?.track === "release"
   const [edit, setEdit] = useState<Source | null>(null)
   const [checking, setChecking] = useState(false)
+  const [address, setAddress] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  useEffect(() => {
+    setAddress(null)
+    setEdit(null)
+  }, [fork.id])
+
+  const saveAddress = async () => {
+    if (!address?.trim() || saving) return
+    setSaving(true)
+    try {
+      const l = await api.setAddress(fork.id, address.trim())
+      onLib(l)
+      setAddress(null)
+      const s = l.forks.find((f) => f.id === fork.id)?.source
+      notify(s?.available ? `Address changed. Update available: ${s.available}` : "Address changed. Up to date")
+    } catch (e) {
+      notify(errText(e), true)
+    }
+    setSaving(false)
+  }
 
   const check = async () => {
     setChecking(true)
@@ -82,6 +103,11 @@ export function SourcePanel({
               <Undo2 /> Roll back
             </Button>
           )}
+          {release && address === null && (
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddress(src!.repo)}>
+              <GitBranch /> Edit address
+            </Button>
+          )}
           {!edit && src?.track !== "release" && (
             <Button size="sm" variant="ghost" onClick={() => setEdit(src ?? { ...empty })}>
               <GitBranch /> {src ? "Edit" : "Link a repo"}
@@ -90,7 +116,30 @@ export function SourcePanel({
         </div>
       </div>
 
-      {edit ? (
+      {release && address !== null ? (
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void saveAddress()
+          }}
+        >
+          <Field label="Project page to get updates from">
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="https://github.com/owner/project" className="font-mono text-xs" autoFocus />
+          </Field>
+          <p className="text-xs text-muted-foreground">
+            GitHub, or a site that runs Forgejo or Gitea. Updates are programs that run on your PC: only use an address you trust.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setAddress(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={!address.trim() || saving || busy}>
+              {saving && <Loader2 className="animate-spin" />} Save
+            </Button>
+          </div>
+        </form>
+      ) : edit ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Source folder (git clone)" wide>
             <div className="flex gap-1.5">

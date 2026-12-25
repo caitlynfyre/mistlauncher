@@ -70,7 +70,7 @@ export type IniEntry = {
   overriddenBy?: string | null
   line: number
 }
-export type IniFile = { id: string; label: string; path: string; exists: boolean; entries: IniEntry[] }
+export type IniFile = { id: string; label: string; path: string; exists: boolean; entries: IniEntry[]; note?: string }
 export type IniSnapshot = { path: string; fileId: string; created: number }
 export type UpdateEvent = { forkId: string; phase: "running" | "done" | "failed"; message: string }
 export type PerfPoint = { t: number; fps: number; low: number; worst: number }
@@ -219,6 +219,7 @@ export const api = {
   checkUpdates: () => invoke<Library>("check_updates"),
   startUpdate: (id: string, asNew: { name: string; carryCache: boolean } | null) => invoke<void>("start_update", { id, asNew }),
   rollback: (id: string) => invoke<string>("rollback", { id }),
+  setAddress: (id: string, url: string) => invoke<Library>("set_address", { id, url }),
   setSource: (id: string, source: Source | null) => invoke<Library>("set_source", { id, source }),
   detectSource: (id: string) => invoke<Source | null>("detect_source", { id }),
   stop: () => invoke<void>("stop"),

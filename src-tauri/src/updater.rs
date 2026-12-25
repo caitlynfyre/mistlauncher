@@ -178,13 +178,32 @@ fn default_branch(src: &Source) -> Result<String, String> {
 /// Some(label) when the remote has something the local tree does not.
 pub fn check(src: &Source) -> Result<Option<String>, String> {
     if src.track == "release" {
-        let repo = net::github_repo(&src.repo).ok_or("not a GitHub project")?;
+        let repo = net::release_repo(&src.repo).ok_or("the update address is not a project link")?;
         return Ok(net::release(&repo, None)?.map(|r| r.tag).filter(|t| *t != src.branch));
     }
     let (label, sha) = remote_target(src)?;
     let repo = Path::new(&src.repo);
     let have = git(repo, &["merge-base", "--is-ancestor", &sha, "HEAD"]).is_ok();
     Ok((!have).then(|| if src.track == "tag" { label } else { format!("{label} @ {}", &sha[..7.min(sha.len())]) }))
+}
+
+/// A new address for a build that came from a release download. `link` may be the project's page
+/// or one of its release pages. It must have a release to take.
+pub fn new_address(src: &Source, link: &str) -> Result<Source, String> {
+    let (url, _) = crate::autobuild::split_link(link);
+    let url = url.trim_end_matches('/').trim_end_matches(".git").to_string();
+    let repo = net::release_repo(&url).ok_or("that isn't a project link: use https://site/owner/project")?;
+    let rel = net::release(&repo, None)?.ok_or_else(|| format!("{repo} has no releases"))?;
+    if !rel.assets.iter().any(|a| a.name.to_lowercase().ends_with(".zip")) {
+        return Err(format!("{repo} {} has no zip to update from", rel.tag));
+    }
+    Ok(Source {
+        repo: url,
+        available: Some(rel.tag).filter(|t| *t != src.branch),
+        last_error: None,
+        last_check: Some(chrono::Utc::now().timestamp()),
+        ..src.clone()
+    })
 }
 
 /// Checks every fork with a source; returns true if anything changed.
@@ -397,11 +416,21 @@ pub(crate) fn release_line(repo: &str, tag: &str, asset: &str) -> String {
     format!("{repo} {tag} from its release page, {asset}")
 }
 
-/// The version `release_line` wrote for this repo. None for any other line: those are the player's.
-fn label_tag(line: &str, repo: &str) -> Option<String> {
+/// The project and version in a line `release_line` wrote. None for any other line: those are the player's.
+fn label(line: &str) -> Option<(&str, &str)> {
     let (head, _) = line.trim_start_matches('\u{feff}').trim().split_once(" from its release page, ")?;
-    let (r, tag) = head.split_once(' ')?;
-    (r.eq_ignore_ascii_case(repo) && !tag.is_empty() && !tag.contains(' ')).then(|| tag.to_string())
+    head.split_once(' ').filter(|(r, tag)| r.contains('/') && !tag.is_empty() && !tag.contains(' '))
+}
+
+/// The version, when the line is about this repo.
+fn label_tag(line: &str, repo: &str) -> Option<String> {
+    label(line).filter(|(r, _)| r.eq_ignore_ascii_case(repo)).map(|(_, t)| t.to_string())
+}
+
+/// A line about this project, also from before it moved to another owner or site.
+fn same_project(line: &str, repo: &str) -> bool {
+    let name = |s: &str| s.rsplit('/').next().unwrap_or_default().to_lowercase();
+    label(line).is_some_and(|(r, _)| name(r) == name(repo))
 }
 
 /// Puts `line` at the top of BUILD.txt, in place of an earlier one of ours. Everything else in it stays.
@@ -413,7 +442,7 @@ fn relabel(dir: &Path, repo: &str, line: &str) -> Result<(), String> {
         Err(e) => return Err(format!("BUILD.txt: {e}")),
     };
     let (first, rest) = old.split_once('\n').unwrap_or((&old, ""));
-    let rest = if label_tag(first, repo).is_some() { rest } else { &old };
+    let rest = if same_project(first, repo) { rest } else { &old };
     store::write_atomic(&p, format!("{line}\r\n{rest}").as_bytes(), false).map_err(|e| format!("BUILD.txt: {e}"))
 }
 
@@ -423,7 +452,7 @@ pub(crate) fn repair_label(dir: &Path, src: &Source) -> Option<String> {
     if src.track != "release" || src.branch.is_empty() {
         return None;
     }
-    let repo = net::github_repo(&src.repo)?;
+    let repo = net::release_repo(&src.repo)?;
     let text = String::from_utf8_lossy(&fs::read(dir.join("BUILD.txt")).ok()?).into_owned();
     let said = label_tag(text.lines().next()?, &repo).filter(|t| *t != src.branch)?;
     relabel(dir, &repo, &release_line(&repo, &src.branch, &src.artifact)).ok()?;
@@ -537,7 +566,7 @@ fn back_up_save(state: &AppState, fork: &Fork, to: &str, log: &dyn Fn(String)) -
 /// An update of a build that came from a release download.
 fn update_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, fork: &Fork, src: &Source, as_new: Option<&AsNew>) -> Result<String, String> {
     let log = |t: String| say(app, state, &fork.id, "info", t);
-    let repo = net::github_repo(&src.repo).ok_or("not a GitHub project")?;
+    let repo = net::release_repo(&src.repo).ok_or("the update address is not a project link")?;
     let target = as_new.map(|n| free_folder(fork, &n.name)).transpose()?;
     let work = state.data_dir.join("downloads").join(&fork.id);
     let (rel, asset, pkg) = runtimes::fetch_package(&repo, None, None, &work, &log)?;
@@ -1166,6 +1195,9 @@ mod flow_tests {
     #[ignore]
     fn real_release_update() {
         let root = std::env::temp_dir().join(format!("mist-real-upd-{}", std::process::id()));
+        // MIST_TEST_REPO: another address of the project; the build still has the old one's label.
+        let url = std::env::var("MIST_TEST_REPO").unwrap_or_else(|_| "https://github.com/skuza-oss/vodka".into());
+        let repo = net::release_repo(&url).unwrap();
         let label = "skuza-oss/vodka v0.0.1 from its release page, vodka-win64.zip\r\n";
         let (state, dir) = release_build(&root, &[
             ("vodka.exe", "old"), ("BUILD.txt", label), ("bindings.ini", "mine"), ("mods/my.dll", "mine"), ("cache/c", "c"),
@@ -1174,21 +1206,31 @@ mod flow_tests {
         for f in runtimes::missing(&state.lib.lock().unwrap().forks[0]) {
             println!("missing in the test build: {f}");
         }
-        state.lib.lock().unwrap().forks[0].source = Some(runtimes::release_source("https://github.com/skuza-oss/vodka", "v0.0.1", "vodka-win64.zip"));
+        state.lib.lock().unwrap().forks[0].source = Some(new_address(&runtimes::release_source("https://github.com/skuza-oss/vodka", "v0.0.1", "vodka-win64.zip"), &format!("{url}/releases")).unwrap());
         let app = tauri::test::mock_app();
+        // MIST_TEST_ZIP: the package, already downloaded (its checksum is still checked).
+        let seed = || {
+            if let Ok(z) = std::env::var("MIST_TEST_ZIP") {
+                let d = state.data_dir.join("downloads").join("v");
+                fs::create_dir_all(&d).unwrap();
+                fs::copy(z, d.join("package.zip")).unwrap();
+            }
+        };
         let now = || state.lib.lock().unwrap().forks[0].clone();
         let read = |p: &str| fs::read_to_string(dir.join(p)).unwrap();
 
+        seed();
         println!("{}", update(app.handle(), &state, &now(), Some(&AsNew { name: "Vodka Two".into(), carry_cache: false })).unwrap());
         let two = state.lib.lock().unwrap().forks[1].clone();
         let tag = two.source.as_ref().unwrap().branch.clone();
-        assert!(two.version.as_deref().unwrap().starts_with(&format!("skuza-oss/vodka {tag} ")) && two.name == "Vodka Two");
+        assert!(two.version.as_deref().unwrap().starts_with(&format!("{repo} {tag} ")) && two.name == "Vodka Two");
         assert_eq!((read("vodka.exe").as_str(), read("BUILD.txt").as_str()), ("old", label), "the old build is untouched");
 
+        seed();
         println!("{}", update(app.handle(), &state, &now(), None).unwrap());
         let f = now();
         assert_eq!(f.name, format!("Vodka {}", tag.trim_start_matches('v')));
-        assert!(f.version.unwrap().starts_with(&format!("skuza-oss/vodka {tag} ")) && read("BUILD.txt").contains(&tag));
+        assert!(f.version.unwrap().starts_with(&format!("{repo} {tag} ")) && read("BUILD.txt").contains(&tag) && !read("BUILD.txt").contains("v0.0.1"));
         assert!(fs::metadata(dir.join("vodka.exe")).unwrap().len() > 1_000_000 && dir.join("shader-replace").is_dir());
         assert_eq!((read("bindings.ini").as_str(), read("mods/my.dll").as_str(), read("data/7952987A/saves/s1").as_str()), ("mine", "mine", "save"));
         let b = crate::saves::backups(&state.data_dir);

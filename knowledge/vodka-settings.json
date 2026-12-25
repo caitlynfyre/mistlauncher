@@ -1,0 +1,2328 @@
+{
+ "vodka": "0.9.0",
+ "source": "https://github.com/skuza-oss/vodka/blob/v0.9.0/crates/larp-game/src/settings.rs",
+ "note": "Every option of VODKA's settings.ini (data\\7952987A\\settings.ini), in its order; generated from SETTINGS of that file. resolution is given at launch (launcher-config.json), not in the file.",
+ "settings": [
+  {
+   "key": "resolution",
+   "page": "picture",
+   "label": "Resolution",
+   "about": "Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).",
+   "choices": [
+    "5120x2160",
+    "5120x1440",
+    "3840x2400",
+    "3840x2160",
+    "3840x1600",
+    "3840x1080",
+    "3440x1440",
+    "2880x1920",
+    "2880x1800",
+    "2560x1600",
+    "2560x1440",
+    "2560x1080",
+    "2160x1440",
+    "1920x1200",
+    "1920x1080",
+    "1680x1050",
+    "1664x936",
+    "1600x1200",
+    "1600x900",
+    "1440x1080",
+    "1440x900",
+    "1280x960",
+    "1280x800",
+    "1280x720"
+   ],
+   "when": "Takes effect at the next start (the title makes its window and back buffers at this size once, at start).",
+   "env": "LARP_RESOLUTION",
+   "atLaunch": true
+  },
+  {
+   "key": "display_mode",
+   "page": "picture",
+   "label": "Window mode",
+   "about": "Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.",
+   "choices": [
+    "borderless",
+    "windowed"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_DISPLAY_MODE",
+   "atLaunch": false
+  },
+  {
+   "key": "hdr",
+   "page": "picture",
+   "label": "HDR10",
+   "about": "HDR10 output (BT.2020 PQ). Requires Windows HDR turned on for your display; falls back cleanly to SDR otherwise.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title queries HDR capability once at startup).",
+   "env": "LARP_HDR",
+   "atLaunch": false
+  },
+  {
+   "key": "hdr_peak_brightness",
+   "page": "picture",
+   "label": "HDR peak brightness",
+   "about": "Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.",
+   "choices": [
+    "400",
+    "500",
+    "600",
+    "700",
+    "800",
+    "900",
+    "1000",
+    "1100",
+    "1200",
+    "1300",
+    "1400",
+    "1500",
+    "1600",
+    "1700",
+    "1800",
+    "1900",
+    "2000",
+    "2500",
+    "3000",
+    "4000"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "hdr_black_level",
+   "page": "picture",
+   "label": "HDR black level",
+   "about": "How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.",
+   "choices": [
+    "0",
+    "5",
+    "10",
+    "15",
+    "20",
+    "25",
+    "30",
+    "35",
+    "40",
+    "45",
+    "50",
+    "55",
+    "60",
+    "65",
+    "70",
+    "75",
+    "80",
+    "85",
+    "90",
+    "95",
+    "100"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "hdr_brightness",
+   "page": "picture",
+   "label": "HDR brightness",
+   "about": "Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.",
+   "choices": [
+    "0",
+    "5",
+    "10",
+    "15",
+    "20",
+    "25",
+    "30",
+    "35",
+    "40",
+    "45",
+    "50",
+    "55",
+    "60",
+    "65",
+    "70",
+    "75",
+    "80",
+    "85",
+    "90",
+    "95",
+    "100"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "hdr_paper_white",
+   "page": "picture",
+   "label": "HDR HUD brightness",
+   "about": "Brightness of the HUD, the game's menus and the performance and settings overlays in HDR, in nits. The default is 150.",
+   "choices": [
+    "80",
+    "100",
+    "120",
+    "150",
+    "180",
+    "203",
+    "250",
+    "300",
+    "400",
+    "500"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_HDR_PAPER_WHITE",
+   "atLaunch": false
+  },
+  {
+   "key": "frame_rate",
+   "page": "picture",
+   "label": "Frame-rate cap",
+   "about": "Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.",
+   "choices": [
+    "20",
+    "30",
+    "40",
+    "60",
+    "120"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FRAME_RATE",
+   "atLaunch": false
+  },
+  {
+   "key": "frame_pacing",
+   "page": "picture",
+   "label": "Smooth frame pacing",
+   "about": "Keeps frames evenly spaced when the game runs below the frame rate limit. May add a little input delay.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FRAME_PACING",
+   "atLaunch": false
+  },
+  {
+   "key": "upscaler",
+   "page": "picture",
+   "label": "Upscaler",
+   "about": "Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.",
+   "choices": [
+    "off",
+    "dlss",
+    "fsr",
+    "xess"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": "LARP_UPSCALER",
+   "atLaunch": false
+  },
+  {
+   "key": "upscaler_mode",
+   "page": "picture",
+   "label": "Upscaler mode",
+   "about": "Series S defaults to Quality (1280x720 at 1920x1080), Series X to Performance. Native DLAA on Series S is experimental up to 2560x1440.",
+   "choices": [
+    "native",
+    "ultra quality",
+    "quality",
+    "balanced",
+    "performance",
+    "ultra performance"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": "LARP_UPSCALER_SCALE",
+   "atLaunch": false
+  },
+  {
+   "key": "upscaler_sharpening",
+   "page": "picture",
+   "label": "Upscaler sharpening",
+   "about": "Sharpening strength for the upscaled picture (off to 1.0): RCAS or NIS with DLSS and FSR, CAS with DLSS only.",
+   "choices": [
+    "off",
+    "0.1",
+    "0.2",
+    "0.3",
+    "0.4",
+    "0.5",
+    "0.6",
+    "0.7",
+    "0.8",
+    "0.9",
+    "1"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_SHARPENING",
+   "atLaunch": false
+  },
+  {
+   "key": "upscaler_sharpener",
+   "page": "picture",
+   "label": "Sharpening filter",
+   "about": "RCAS (default) or NIS with DLSS and FSR. CAS requires DLSS. Switches live.",
+   "choices": [
+    "rcas",
+    "cas",
+    "nis"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_SHARPENER",
+   "atLaunch": false
+  },
+  {
+   "key": "ray_reconstruction",
+   "page": "picture",
+   "label": "Ray Reconstruction",
+   "about": "Use DLSS to denoise ray-traced reflections and shadows. Requires nvngx_dlssd.dll. The title's spatial filters are configured at startup.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_RR",
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering",
+   "page": "picture",
+   "label": "Neural Rendering (DLSS 5)",
+   "about": "Off by default. Native Windows + upscaler. Get Runtimes in System. RTX 50 uses NVIDIA-signed NGX. RTX 20/30/40 uses hash-pinned openNR.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_scale",
+   "page": "picture",
+   "label": "Neural Rendering resolution",
+   "about": "Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.",
+   "choices": [
+    "100%",
+    "75%",
+    "50%",
+    "25%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_passes",
+   "page": "picture",
+   "label": "Neural Rendering passes",
+   "about": "Extra passes cost GPU time and VRAM. Cards with 8 GB or low available memory run at 1x even when you choose 2x or 3x.",
+   "choices": [
+    "1x",
+    "2x",
+    "3x"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_style",
+   "page": "picture",
+   "label": "Neural Rendering style",
+   "about": "Natural keeps the game's exposure and colours. Standard and cinematic add stronger contrast and shadow darkening.",
+   "choices": [
+    "natural",
+    "standard",
+    "cinematic"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_strength",
+   "page": "picture",
+   "label": "Neural Rendering strength",
+   "about": "Blends the neural picture with the game's own picture in linear light. Lower values keep more of the original lighting.",
+   "choices": [
+    "100%",
+    "80%",
+    "60%",
+    "40%",
+    "20%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_detail",
+   "page": "picture",
+   "label": "Neural Rendering detail",
+   "about": "Fine surface detail and micro-contrast added by DLSS 5. Lower values reduce sharpening without lowering resolution.",
+   "choices": [
+    "100%",
+    "75%",
+    "50%",
+    "25%",
+    "0%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_local_tone",
+   "page": "picture",
+   "label": "Neural Rendering local tone",
+   "about": "Local contrast and tone mapping strength applied by DLSS 5 (default 0%). Updates live without recreating the model.",
+   "choices": [
+    "0%",
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_skin_detail",
+   "page": "picture",
+   "label": "Neural Rendering skin detail",
+   "about": "Detail strength on character skin: Auto follows the model default, or set 0% to 100% live without recreating the model.",
+   "choices": [
+    "auto",
+    "0%",
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_auto_mask",
+   "page": "picture",
+   "label": "Neural Rendering auto mask",
+   "about": "Lets DLSS 5 automatically mask characters and foreground elements (default on). Updates live.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "neural_rendering_preset",
+   "page": "picture",
+   "label": "Neural Rendering preset",
+   "about": "Model variant: Auto lets the driver choose, A is the main model, and B is the lighter, faster model.",
+   "choices": [
+    "auto",
+    "A",
+    "B"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "frame_generation",
+   "page": "picture",
+   "label": "Frame generation",
+   "about": "Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.",
+   "choices": [
+    "off",
+    "2x",
+    "3x",
+    "4x"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FRAME_GENERATION",
+   "atLaunch": false
+  },
+  {
+   "key": "frame_generator",
+   "page": "picture",
+   "label": "Frame generator",
+   "about": "What generates the pictures between the title's frames: NVIDIA DLSS frame generation (Streamline; RTX 40/50 or MFG-Unlocker), AMD FSR (2x on any card), or Intel XeSS (2x on NVIDIA/AMD, 2x-4x on Intel Arc; libxess_fg.dll + libxell.dll in xess\\ beside vodka.exe; takes effect on restart).",
+   "choices": [
+    "dlss",
+    "fsr",
+    "xess"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FRAME_GENERATOR",
+   "atLaunch": false
+  },
+  {
+   "key": "reflex",
+   "page": "picture",
+   "label": "NVIDIA Reflex",
+   "about": "The driver starts each frame's game tick as late as the card can take the frame, so what the pad does shows sooner. Boost also holds the card at its highest clock. NVIDIA cards.",
+   "choices": [
+    "off",
+    "on",
+    "boost"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_REFLEX",
+   "atLaunch": false
+  },
+  {
+   "key": "frame_warp",
+   "page": "picture",
+   "label": "Reflex 2 Frame Warp",
+   "about": "Experimental. Warps the 3D view to your aim. RTX, nvngx_latewarp.dll and an upscaler. Alone or with DLSS FG, not FSR/XeSS FG. Off by default.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "frame_warp_reach",
+   "page": "picture",
+   "label": "Frame Warp reach",
+   "about": "Degrees Frame Warp may turn a frame (less in 3rd person, vehicles, low FPS). Above 1.9 leaves NGX's cleanest kernel: more edge smear.",
+   "choices": [
+    "1.0",
+    "1.5",
+    "1.9",
+    "2.5",
+    "3.0",
+    "4.0"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FRAME_WARP_MAX_DEG",
+   "atLaunch": false
+  },
+  {
+   "key": "texture_detail",
+   "page": "picture",
+   "label": "Texture detail",
+   "about": "Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the performance overlay).",
+   "choices": [
+    "full",
+    "1 level down",
+    "2 levels down"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_TEXTURE_DETAIL",
+   "atLaunch": false
+  },
+  {
+   "key": "texture_sharpness",
+   "page": "picture",
+   "label": "Texture sharpness",
+   "about": "Sharp keeps fine texture detail when upscaling, as the title asks. Soft is one level softer, for grating or fabric that shimmers. Off looks blurry.",
+   "choices": [
+    "sharp",
+    "soft",
+    "off"
+   ],
+   "when": "Takes effect at the next start (the title's samplers are made with it once, at start).",
+   "env": "LARP_SECONDARY_MIP_BIAS",
+   "atLaunch": false
+  },
+  {
+   "key": "anisotropic_filtering",
+   "page": "picture",
+   "label": "16x anisotropic filtering",
+   "about": "Keeps roads, floors and walls sharp when seen at a low angle. Off uses the title's own, lower levels. A change prepares some pipelines again.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's samplers and pipelines are made with it).",
+   "env": "LARP_ANISO_16",
+   "atLaunch": false
+  },
+  {
+   "key": "full_reflections",
+   "page": "picture",
+   "label": "Full-detail reflections",
+   "about": "Traces ray-traced reflections at full detail at every quality level, as the title's Ultra does. Costs GPU time.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's quality table is changed at the start).",
+   "env": "LARP_FULL_REFLECTIONS",
+   "atLaunch": false
+  },
+  {
+   "key": "depth_of_field",
+   "page": "picture",
+   "label": "Depth of field",
+   "about": "Experimental. Off: no depth-of-field blur, everything stays in focus.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's shaders are translated with it once, at start).",
+   "env": "LARP_DEPTH_OF_FIELD",
+   "atLaunch": false
+  },
+  {
+   "key": "first_person",
+   "page": "picture",
+   "label": "First-person view",
+   "about": "Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_FIRST_PERSON",
+   "atLaunch": false
+  },
+  {
+   "key": "first_person_fov",
+   "page": "picture",
+   "label": "First-person FOV",
+   "about": "Base horizontal field of view at 16:9. Zoom still works.",
+   "choices": [
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95",
+    "96",
+    "97",
+    "98",
+    "99",
+    "100",
+    "101",
+    "102",
+    "103",
+    "104",
+    "105",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "120"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "color_filter",
+   "page": "picture",
+   "label": "Colour filter",
+   "about": "Reduces the yellow cast in the picture. 0% leaves it unchanged; 100% gives the strongest correction.",
+   "choices": [
+    "0%",
+    "25%",
+    "50%",
+    "75%",
+    "100%"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_COLOR_FILTER",
+   "atLaunch": false
+  },
+  {
+   "key": "vignette",
+   "page": "picture",
+   "label": "Vignette",
+   "about": "Experimental. Off: the corners of the picture are not darkened (the final pass runs a little slower).",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's shaders are translated with it once, at start).",
+   "env": "LARP_VIGNETTE",
+   "atLaunch": false
+  },
+  {
+   "key": "aim_vignette",
+   "page": "picture",
+   "label": "Aim and speed vignette",
+   "about": "Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's code is patched for it once, before it runs).",
+   "env": "LARP_AIM_VIGNETTE",
+   "atLaunch": false
+  },
+  {
+   "key": "dark_edges",
+   "page": "picture",
+   "label": "Dark screen edges",
+   "about": "Experimental, partial: if square blocks show, turn it back on. Off: the top, bottom and sides are not darkened.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's shaders are translated with it once, at start).",
+   "env": "LARP_DARK_EDGES",
+   "atLaunch": false
+  },
+  {
+   "key": "heat_haze",
+   "page": "picture",
+   "label": "Heat haze",
+   "about": "Experimental. Off: skips heat shimmer distortion while keeping sky and atmosphere intact.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at the next start (the title's shaders are translated with it once, at start).",
+   "env": "LARP_HEAT_HAZE",
+   "atLaunch": false
+  },
+  {
+   "key": "draw_scale",
+   "page": "picture",
+   "label": "Draw distance scale",
+   "about": "Scales object and grass detail distances and raises small-object culling below 100% to cut CPU draw calls live.",
+   "choices": [
+    "20%",
+    "30%",
+    "40%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%",
+    "125%",
+    "150%"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_DRAW_SCALE",
+   "atLaunch": false
+  },
+  {
+   "key": "crowd_density",
+   "page": "picture",
+   "label": "Crowd density",
+   "about": "Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).",
+   "choices": [
+    "0%",
+    "10%",
+    "25%",
+    "40%",
+    "50%",
+    "65%",
+    "75%",
+    "85%",
+    "100%",
+    "125%",
+    "150%"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_CROWD_DENSITY",
+   "atLaunch": false
+  },
+  {
+   "key": "traffic_density",
+   "page": "picture",
+   "label": "Traffic density",
+   "about": "Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).",
+   "choices": [
+    "0%",
+    "10%",
+    "25%",
+    "40%",
+    "50%",
+    "65%",
+    "75%",
+    "85%",
+    "100%",
+    "125%",
+    "150%"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_TRAFFIC_DENSITY",
+   "atLaunch": false
+  },
+  {
+   "key": "scaling_mode",
+   "page": "picture",
+   "label": "Render scale (title's)",
+   "about": "The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.",
+   "choices": [
+    "1/1",
+    "1/2",
+    "2/3",
+    "3/4",
+    "4/5",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "14/15",
+    "29/30"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "taa",
+   "page": "picture",
+   "label": "Temporal anti-aliasing",
+   "about": "The title's temporal anti-aliasing: 0 turns it off, above 0 on (1 is the title's default).",
+   "choices": [
+    "0",
+    "1",
+    "2"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "motion_blur",
+   "page": "picture",
+   "label": "Motion blur",
+   "about": "The title's motion blur.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "motion_blur_limit",
+   "page": "picture",
+   "label": "Motion blur limit",
+   "about": "Longest blur, the limit of the motion blur's length (the title's default is 16).",
+   "choices": [
+    "4",
+    "8",
+    "12",
+    "16",
+    "24",
+    "32"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "motion_blur_scale",
+   "page": "picture",
+   "label": "Motion blur scale",
+   "about": "Strength of the motion blur, a factor on its length (the title's default is 1).",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "gamma",
+   "page": "picture",
+   "label": "Gamma",
+   "about": "The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "sync_interval",
+   "page": "picture",
+   "label": "Sync interval",
+   "about": "Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.",
+   "choices": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "rain_fix",
+   "page": "picture",
+   "label": "Rain Fix override (F10)",
+   "about": "Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "panel_scale",
+   "page": "picture",
+   "label": "Performance overlay size",
+   "about": "Resize the performance overlay and its text. Large sizes shrink to fit the screen.",
+   "choices": [
+    "75%",
+    "100%",
+    "125%",
+    "150%",
+    "200%"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_PANEL_SCALE",
+   "atLaunch": false
+  },
+  {
+   "key": "panel_key",
+   "page": "picture",
+   "label": "Performance overlay key",
+   "about": "Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.",
+   "choices": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8",
+    "f9",
+    "f11",
+    "f12",
+    "insert",
+    "home",
+    "end",
+    "pageup",
+    "pagedown",
+    "pause",
+    "scrolllock",
+    "printscreen",
+    "off"
+   ],
+   "when": "Takes effect at once.",
+   "env": "LARP_PANEL_KEY",
+   "atLaunch": false
+  },
+  {
+   "key": "perf_alerts",
+   "page": "picture",
+   "label": "Perf Alerts",
+   "about": "Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.",
+   "choices": [
+    "auto",
+    "always",
+    "off"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "left_stick_sensitivity",
+   "page": "picture",
+   "label": "Left stick sensitivity",
+   "about": "Controller only. Below 100%, a full push reduces movement and steering.",
+   "choices": [
+    "25%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%",
+    "110%",
+    "120%",
+    "130%",
+    "140%",
+    "150%",
+    "175%",
+    "200%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "left_stick_curve",
+   "page": "picture",
+   "label": "Left stick curve",
+   "about": "Controller only. Quadratic softens small moves and keeps the full push.",
+   "choices": [
+    "linear",
+    "quadratic"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "right_stick_sensitivity",
+   "page": "picture",
+   "label": "Right stick sensitivity",
+   "about": "Controller only. Below 100%, a full push turns the camera more slowly.",
+   "choices": [
+    "25%",
+    "50%",
+    "60%",
+    "70%",
+    "80%",
+    "90%",
+    "100%",
+    "110%",
+    "120%",
+    "130%",
+    "140%",
+    "150%",
+    "175%",
+    "200%"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "right_stick_curve",
+   "page": "picture",
+   "label": "Right stick curve",
+   "about": "Controller only. Quadratic softens small moves and keeps the full push.",
+   "choices": [
+    "linear",
+    "quadratic"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "desired_fps",
+   "page": "untested",
+   "label": "Desired frame rate",
+   "about": "A frame rate the title keeps beside the cap; no reader of it was found.",
+   "choices": [
+    "30",
+    "40",
+    "60"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "directional_shadow_quality",
+   "page": "untested",
+   "label": "Sun shadow quality",
+   "about": "Quality of the sun's shadows.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "global_illumination_quality",
+   "page": "untested",
+   "label": "Global illumination quality",
+   "about": "Quality of the global illumination.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "graphics_quality_preset",
+   "page": "untested",
+   "label": "Graphics quality preset",
+   "about": "The title's graphics preset number; no reader of it was found.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "lighting_quality",
+   "page": "untested",
+   "label": "Lighting quality",
+   "about": "Quality of the lighting.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "local_shadow_quality",
+   "page": "untested",
+   "label": "Local shadow quality",
+   "about": "Quality of the shadows of local lights.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "mirror_quality",
+   "page": "untested",
+   "label": "Mirror quality",
+   "about": "Quality of mirror reflections.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "particle_quality",
+   "page": "untested",
+   "label": "Particle quality",
+   "about": "Quality of particles.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "reflection_quality",
+   "page": "untested",
+   "label": "Reflection quality",
+   "about": "Quality of reflections.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at the next start (a crash was reported after changing reflections during play).",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "subsurface_scatter_quality",
+   "page": "untested",
+   "label": "Subsurface scattering",
+   "about": "Quality of subsurface scattering (skin and the like).",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tessellation",
+   "page": "untested",
+   "label": "Tessellation",
+   "about": "Tessellation level.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "texture_quality",
+   "page": "untested",
+   "label": "Texture quality",
+   "about": "Texture quality; no reader of it was found.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "volumetrics_quality",
+   "page": "untested",
+   "label": "Volumetrics quality",
+   "about": "Quality of volumetric effects (fog, light shafts).",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_quality",
+   "page": "untested",
+   "label": "Water quality",
+   "about": "Quality of water.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "async_compute_enabled",
+   "page": "untested",
+   "label": "Asynchronous compute",
+   "about": "Lets the title run work on its asynchronous compute queue.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "alpha_transmission",
+   "page": "untested",
+   "label": "Light through thin surfaces",
+   "about": "Quality of light through thin surfaces (leaves, cloth).",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "bvh_quality",
+   "page": "untested",
+   "label": "Ray-tracing structure quality",
+   "about": "Quality of the ray-tracing structures.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "damage_models_enabled",
+   "page": "untested",
+   "label": "Damage models",
+   "about": "Damage models of vehicles and objects.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "decal_quality",
+   "page": "untested",
+   "label": "Decal quality",
+   "about": "Quality of decals.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "decoration_resolution_shift",
+   "page": "untested",
+   "label": "Decoration texture shift",
+   "about": "Resolution of decoration textures, as a power-of-two shift down.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "deepsurface_quality",
+   "page": "untested",
+   "label": "Deep surface quality",
+   "about": "Quality of deep surfaces (snow, mud, sand that deforms).",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "directional_screen_space_shadow_quality",
+   "page": "untested",
+   "label": "Sun screen-space shadows",
+   "about": "Quality of the sun's screen-space shadows.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "fur_display_quality",
+   "page": "untested",
+   "label": "Fur display quality",
+   "about": "Quality of fur.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "grass_lod",
+   "page": "untested",
+   "label": "Grass detail distance",
+   "about": "Distance scale of grass detail.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "hair_gpu_memory_budget",
+   "page": "untested",
+   "label": "Hair memory budget",
+   "about": "Memory budget of hair on the card.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "hair_simulation_quality",
+   "page": "untested",
+   "label": "Hair simulation quality",
+   "about": "Quality of the hair simulation.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "lod_scale",
+   "page": "untested",
+   "label": "Object detail distance",
+   "about": "Distance scale of object detail.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_global",
+   "page": "untested",
+   "label": "Texture distance, all",
+   "about": "Texture detail distance scale, all textures.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_mat_high",
+   "page": "untested",
+   "label": "Texture distance, high mat.",
+   "about": "Texture detail distance scale, high-detail materials.",
+   "choices": [
+    "0.0625",
+    "0.125",
+    "0.1875",
+    "0.25",
+    "0.375",
+    "0.5",
+    "1"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_mat_med",
+   "page": "untested",
+   "label": "Texture distance, medium mat.",
+   "about": "Texture detail distance scale, medium-detail materials.",
+   "choices": [
+    "0.125",
+    "0.25",
+    "0.375",
+    "0.5",
+    "0.75",
+    "1",
+    "2"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_mat_low",
+   "page": "untested",
+   "label": "Texture distance, low mat.",
+   "about": "Texture detail distance scale, low-detail materials.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_buildings",
+   "page": "untested",
+   "label": "Texture distance, buildings",
+   "about": "Texture detail distance scale, buildings.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_objects",
+   "page": "untested",
+   "label": "Texture distance, objects",
+   "about": "Texture detail distance scale, objects.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_hd",
+   "page": "untested",
+   "label": "Texture distance, HD models",
+   "about": "Texture detail distance scale, high-detail models.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_orphan_hd",
+   "page": "untested",
+   "label": "Texture distance, lone HD",
+   "about": "Texture detail distance scale, high-detail models without a parent.",
+   "choices": [
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_lod",
+   "page": "untested",
+   "label": "Texture distance, distant",
+   "about": "Texture detail distance scale, distant models.",
+   "choices": [
+    "0.5",
+    "1",
+    "1.5",
+    "2",
+    "3",
+    "4",
+    "8"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_slod1",
+   "page": "untested",
+   "label": "Texture distance, far 1",
+   "about": "Texture detail distance scale, far models, level 1.",
+   "choices": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "8",
+    "16"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_slod2",
+   "page": "untested",
+   "label": "Texture distance, far 2",
+   "about": "Texture detail distance scale, far models, level 2.",
+   "choices": [
+    "2",
+    "4",
+    "6",
+    "8",
+    "12",
+    "16",
+    "32"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_slod3",
+   "page": "untested",
+   "label": "Texture distance, far 3",
+   "about": "Texture detail distance scale, far models, level 3.",
+   "choices": [
+    "4",
+    "8",
+    "12",
+    "16",
+    "24",
+    "32",
+    "64"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tex_lod_scale_slod4",
+   "page": "untested",
+   "label": "Texture distance, far 4",
+   "about": "Texture detail distance scale, far models, level 4.",
+   "choices": [
+    "8",
+    "16",
+    "24",
+    "32",
+    "48",
+    "64",
+    "128"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "small_cull_threshold",
+   "page": "untested",
+   "label": "Small object cull size",
+   "about": "Size under which small objects are not drawn.",
+   "choices": [
+    "0",
+    "0.5",
+    "1",
+    "2",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "max_tex_upgrades_per_frame",
+   "page": "untested",
+   "label": "Texture upgrades a frame",
+   "about": "Texture detail upgrades the streamer makes a frame at most.",
+   "choices": [
+    "1",
+    "2",
+    "5",
+    "10",
+    "20",
+    "40"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "texture_streaming_quality",
+   "page": "untested",
+   "label": "Texture streaming quality",
+   "about": "Quality of texture streaming.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "lens_flares_screen_res_div_exponent",
+   "page": "untested",
+   "label": "Lens flare resolution shift",
+   "about": "Resolution of lens flares, as a power-of-two division of the screen.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "ped_max_texture_quality",
+   "page": "untested",
+   "label": "People texture limit",
+   "about": "Highest texture quality of people.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "ped_prop_max_texture_quality",
+   "page": "untested",
+   "label": "People props texture limit",
+   "about": "Highest texture quality of people's props.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "pom_quality",
+   "page": "untested",
+   "label": "Parallax occlusion quality",
+   "about": "Quality of parallax occlusion mapping.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "rt_directional_shadows",
+   "page": "untested",
+   "label": "Ray-traced sun shadows",
+   "about": "Ray-traced shadows of the sun.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "rt_local_shadows",
+   "page": "untested",
+   "label": "Ray-traced local shadows",
+   "about": "Ray-traced shadows of local lights.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at the next start (the title makes the scene they are traced in once, at start).",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "rt_lod_light_shadows",
+   "page": "untested",
+   "label": "Ray-traced distant lights",
+   "about": "Ray-traced shadows of distant lights.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "rt_dynamic_shadows",
+   "page": "untested",
+   "label": "Ray-traced moving shadows",
+   "about": "Ray-traced shadows of moving objects.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_alpha_shadow_quality",
+   "page": "untested",
+   "label": "See-through shadow quality",
+   "about": "Quality of shadows of see-through surfaces.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_alpha_tinted_shadows",
+   "page": "untested",
+   "label": "Tinted see-through shadows",
+   "about": "Tinted shadows of see-through surfaces.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_grass_shadows",
+   "page": "untested",
+   "label": "Grass shadows",
+   "about": "Quality of grass shadows.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_long_shadows",
+   "page": "untested",
+   "label": "Long shadows",
+   "about": "Long shadows.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_particle_shadows",
+   "page": "untested",
+   "label": "Particle shadows",
+   "about": "Shadows of particles.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "shadow_soft_shadows",
+   "page": "untested",
+   "label": "Soft shadows",
+   "about": "Soft shadows.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "sharpen_intensity",
+   "page": "untested",
+   "label": "Sharpening strength (adv.)",
+   "about": "A second sharpening strength, of the advanced part; no reader of it was found.",
+   "choices": [
+    "0",
+    "0.25",
+    "0.5",
+    "0.75",
+    "1",
+    "1.25",
+    "1.5",
+    "2"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "ssro_sample_count",
+   "page": "untested",
+   "label": "Screen-space samples",
+   "about": "Samples of the screen-space reflection and occlusion.",
+   "choices": [
+    "1",
+    "2",
+    "4",
+    "8"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "transfer_queues_enabled",
+   "page": "untested",
+   "label": "Transfer queues",
+   "about": "Lets the title use its transfer queues.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tree_quality",
+   "page": "untested",
+   "label": "Tree quality",
+   "about": "Quality of trees.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "tree_tessellation_enabled",
+   "page": "untested",
+   "label": "Tree tessellation",
+   "about": "Tessellation of trees.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "imposter_quality",
+   "page": "untested",
+   "label": "Imposter quality",
+   "about": "Quality of imposters (flat stand-ins for distant objects).",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "vehicle_lod_bias",
+   "page": "untested",
+   "label": "Vehicle detail bias",
+   "about": "Detail bias of vehicles.",
+   "choices": [
+    "-1",
+    "-0.5",
+    "0",
+    "0.5",
+    "1"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "vehicle_max_texture_quality",
+   "page": "untested",
+   "label": "Vehicle texture limit",
+   "about": "Highest texture quality of vehicles.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "vehicle_hd_count",
+   "page": "untested",
+   "label": "High-detail vehicles",
+   "about": "Vehicles in high detail at once.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "8"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "volumetrics_lighting_quality",
+   "page": "untested",
+   "label": "Volumetric lighting quality",
+   "about": "Quality of the lighting of volumetric effects.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "volumetrics_raymarch_resolution_unclamped",
+   "page": "untested",
+   "label": "Volumetric full resolution",
+   "about": "Ray marching of volumetric effects at an unclamped resolution.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_lighting_quality",
+   "page": "untested",
+   "label": "Water lighting quality",
+   "about": "Quality of the lighting of water.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_reflection_res_x",
+   "page": "untested",
+   "label": "Water reflection width",
+   "about": "Width of the water reflection.",
+   "choices": [
+    "256",
+    "512",
+    "1024",
+    "2048"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_reflection_res_y",
+   "page": "untested",
+   "label": "Water reflection height",
+   "about": "Height of the water reflection.",
+   "choices": [
+    "128",
+    "256",
+    "512",
+    "1024"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_reflection_ssr",
+   "page": "untested",
+   "label": "Water screen-space reflection",
+   "about": "Screen-space reflections on water.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_simulation_quality",
+   "page": "untested",
+   "label": "Water simulation quality",
+   "about": "Quality of the water simulation.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once: the title makes its renderer's resources again.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_surface_wave_sim_quality",
+   "page": "untested",
+   "label": "Water wave simulation",
+   "about": "Quality of the water surface wave simulation.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "water_tessellation_quality",
+   "page": "untested",
+   "label": "Water tessellation",
+   "about": "Tessellation of water.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "weapon_max_texture_quality",
+   "page": "untested",
+   "label": "Weapon texture limit",
+   "about": "Highest texture quality of weapons.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "world_height_shadow_quality",
+   "page": "untested",
+   "label": "Height-map shadow quality",
+   "about": "Quality of the world height-map shadows.",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "map_msaa",
+   "page": "untested",
+   "label": "Map multisampling",
+   "about": "Multisampling of the map.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "vrs_enabled",
+   "page": "untested",
+   "label": "Variable-rate shading",
+   "about": "Variable-rate shading.",
+   "choices": [
+    "off",
+    "on"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "timecycle_quality",
+   "page": "untested",
+   "label": "Time-of-day quality",
+   "about": "Quality of the time-of-day effects.",
+   "choices": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  },
+  {
+   "key": "manual_mip_bias",
+   "page": "untested",
+   "label": "Texture level bias",
+   "about": "Texture level bias added by hand (below 0 sharper, above 0 blurrier).",
+   "choices": [
+    "-2",
+    "-1",
+    "-0.5",
+    "0",
+    "0.5",
+    "1"
+   ],
+   "when": "Takes effect at once.",
+   "env": null,
+   "atLaunch": false
+  }
+ ]
+}

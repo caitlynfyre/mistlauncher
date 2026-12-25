@@ -38,6 +38,15 @@ The mods stay in the first build too. If the target already has settings for a m
 
 "Ready" means the build can *load* the mod. Many mods depend on one game or build version, and only their authors know which. If the game crashes after a copy, switch the mods off and turn them on one at a time.
 
+## Discord status
+
+The [GTA VI Rich Presence](https://github.com/michaelpopi1/GTA-VI-Rich-Presence) mod shows what you are playing on your Discord profile. It needs two things:
+
+1. `discord_rpc.luau` in the `scripts` folder of every build that should show it. The build needs VISE.
+2. Its helper, once for all builds: unpack `gta6_rpc.exe`, `config.json` and `places.json` into `data\discord-rpc` beside `MistLauncher.exe`. With Python installed, `gta6_rpc.py` works instead of the exe. A helper installed by the mod's own `install.cmd` is found too.
+
+**Play** then starts the helper, and it ends with the game. Switch the script off in the Mods tab to play that build without it. What is shown is set in the game: F4 > Extensions > Discord Rich Presence.
+
 ## Undo
 
 Everything replaced is in `mods-backup\<date>` in the build's folder, in the same layout. Close the game and copy it back.

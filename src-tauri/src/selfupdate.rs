@@ -75,7 +75,7 @@ pub fn install(data: &Path) -> Result<String, String> {
     let a = pick(&r).ok_or_else(|| format!("release {} has no MistLauncher zip", r.tag))?;
     let work = data.join("selfupdate");
     let zip = work.join("update.zip");
-    net::download(a, &zip)?;
+    net::download(a, &zip, &|_| ())?;
     net::unzip(&zip, &work.join("new"))?;
     let new = net::content_root(&work.join("new")).join(EXE);
     if !new.is_file() {

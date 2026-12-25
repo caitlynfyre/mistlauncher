@@ -56,6 +56,7 @@ Tauri 2: Rust in `src-tauri/src`, React and TypeScript in `src`. In the code a b
 | `main.rs` | commands the interface calls, tray, locks |
 | `detect.rs` | recognises a build folder |
 | `runner.rs` | starts, watches and stops a game; explains crashes |
+| `discord.rs` | the Rich Presence mod's helper, started and ended with a game |
 | `autobuild.rs` | new build from a release or from source |
 | `updater.rs` | update checks, update in place or as new, roll back |
 | `runtimes.rs`, `net.rs` | missing runtime files; downloads with checksum check |

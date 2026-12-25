@@ -5,6 +5,7 @@ mod art;
 mod autobuild;
 mod cli;
 mod detect;
+mod discord;
 mod history;
 mod hw;
 mod ini;
@@ -845,6 +846,19 @@ fn set_source(state: St, id: String, source: Option<Source>) -> Result<Library, 
     save(&state, &lib)
 }
 
+/// Where a build that came from a release download gets its updates.
+#[tauri::command(async)]
+fn set_address(state: St, id: String, url: String) -> Result<Library, String> {
+    let src = fork_of(&state, &id)?.source.filter(|s| s.track == "release").ok_or("this build didn't come from a release download")?;
+    let new = updater::new_address(&src, &url)?;
+    if state.updating.lock().unwrap().is_some() {
+        return Err("a build is being updated: wait for it".into());
+    }
+    let mut lib = state.lib.lock().unwrap();
+    lib.forks.iter_mut().find(|f| f.id == id).ok_or("no such build")?.source = Some(new);
+    save(&state, &lib)
+}
+
 #[tauri::command(async)]
 fn detect_source(state: St, id: String) -> Option<Source> {
     let f = fork_of(&state, &id).ok()?;
@@ -965,6 +979,7 @@ fn main() {
             start_update,
             rollback,
             set_source,
+            set_address,
             detect_source,
             builds_dir,
             mods_list,

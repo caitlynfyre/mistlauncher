@@ -26,11 +26,11 @@ pub fn missing(f: &Fork) -> Vec<String> {
     want.iter().filter(|w| !Path::new(&f.path).join(w).exists()).map(|w| w.to_string()).collect()
 }
 
-/// The GitHub project of a build: its source's remote, or the one the family is known by.
+/// The project of a build: where its releases are, its source's remote, or the one the family is known by.
 fn project(f: &Fork) -> Option<String> {
     let s = f.source.as_ref();
     let url = match s {
-        Some(s) if s.track == "release" => Some(s.repo.clone()),
+        Some(s) if s.track == "release" => return net::release_repo(&s.repo),
         Some(s) => git(Path::new(&s.repo), &["remote", "get-url", &s.remote]).ok(),
         None => None,
     };
@@ -40,11 +40,12 @@ fn project(f: &Fork) -> Option<String> {
 /// The unpacked full release package of a project, for this PC's card. `work` is emptied first.
 pub fn fetch_package(repo: &str, tag: Option<&str>, asset: Option<&str>, work: &Path, log: &dyn Fn(String)) -> Result<(net::Release, net::Asset, PathBuf), String> {
     // A branch, or a tag without a release: the latest release's files.
-    let r = match tag.map(|t| net::release(repo, Some(t))).transpose()?.flatten() {
+    let mut r = match tag.map(|t| net::release(repo, Some(t))).transpose()?.flatten() {
         Some(r) => r,
         None if asset.is_some() => return Err(format!("{repo} has no release for that tag")),
         None => net::release(repo, None)?.ok_or_else(|| format!("{repo} has no releases"))?,
     };
+    net::add_checksums(&mut r)?;
     let vendor = hw::detect().gpus.first().map(|g| g.vendor.clone()).unwrap_or_default();
     let a = match asset {
         Some(n) => r.assets.iter().find(|a| a.name == n),
@@ -53,9 +54,8 @@ pub fn fetch_package(repo: &str, tag: Option<&str>, asset: Option<&str>, work: &
     .cloned()
     .ok_or_else(|| format!("{repo} {} has no Windows zip to take the files from", r.tag))?;
     log(format!("downloading {} ({:.0} MB) from {repo} {}…", a.name, a.size as f64 / 1e6, r.tag));
-    let _ = fs::remove_dir_all(work);
     let zip = work.join("package.zip");
-    net::download(&a, &zip)?;
+    net::download(&a, &zip, log)?;
     log("checksum matches; unpacking…".into());
     net::unzip(&zip, &work.join("x"))?;
     Ok((r, a, net::content_root(&work.join("x"))))

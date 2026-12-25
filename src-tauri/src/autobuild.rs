@@ -153,8 +153,8 @@ pub fn inspect(state: &AppState, link: &str) -> Result<(RepoInfo, Option<String>
     };
     let name = format!("{} {}", pretty(&repo_name), first.trim_start_matches(['v', 'V']));
     let larp_templates = larp_templates(state).into_iter().map(|f| f.id).collect();
-    // Release downloads are a GitHub thing; elsewhere (or offline) building from source still works.
-    let rel = crate::net::github_repo(&url).and_then(|r| {
+    // Without release downloads (another kind of site, or offline) building from source still works.
+    let rel = crate::net::release_repo(&url).and_then(|r| {
         let tagged = picked.as_deref().and_then(|t| crate::net::release(&r, Some(t)).ok().flatten());
         tagged.or_else(|| if picked.is_none() { crate::net::release(&r, None).ok().flatten() } else { None })
     });
@@ -345,7 +345,7 @@ fn add<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, dir: &Path, name: 
 /// The project's own release download as a build: nothing is compiled.
 fn install_release<R: Runtime>(app: &AppHandle<R>, state: &Arc<AppState>, req: &Request, dest: &Path, console: &str) -> Result<(String, String), String> {
     let log = |t: String| say(app, state, console, "info", t);
-    let repo = crate::net::github_repo(&req.url).ok_or("release downloads work for GitHub projects: build from source instead")?;
+    let repo = crate::net::release_repo(&req.url).ok_or("this link has no release downloads: build from source instead")?;
     let work = dest.with_file_name(".mist-download");
     let res = runtimes::fetch_package(&repo, Some(&req.git_ref), req.asset.as_deref(), &work, &log).and_then(|(r, a, pkg)| {
         if dest.is_dir() {

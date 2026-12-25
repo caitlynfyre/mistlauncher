@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.6
+
+- **Edit address** (Overview > Updates): change where a build that came from a release download gets its updates, for a project that moved.
+- Release downloads also work from sites that run Forgejo or Gitea. Their files are checked against the release's own `SHA256SUMS.txt`; without a checksum nothing is installed.
+- Downloads show how far they are, continue after a broken connection, and aren't repeated when an update failed after downloading.
+
+## 0.1.5
+
+- **VODKA 0.9.0**: Play in Mist Launcher now starts VODKA exactly as its own Play does. When `vodka-launcher.exe` can give its start plan (0.9.0 and later), Mist Launcher uses it, so options that later VODKA versions add reach the game too. Otherwise it uses its own rules, now matched to 0.9.0: automatic recording threads, Rain Fix (on by default), no letterbox, automatic resolution from your display, and frame generation loaded only when your card needs it.
+- **VODKA launch options** in the Game settings tab follow 0.9.0: all 24 resolutions, Rain Fix, No letterbox, PlayStation pad input, GPU crash diagnostics, turning off VODKA's mods folder, and 0 (Auto) recording threads. Options from a newer VODKA that Mist Launcher doesn't know yet are listed at the end, so you can still see and change them.
+- **Game settings (settings.ini)** of a VODKA build list all 0.9.0 settings, also those an older VODKA never wrote into the file, such as Smooth frame pacing, 16x anisotropic filtering, Full-detail reflections and Texture sharpness. Picking a value adds the setting to the file with VODKA's own description.
+- A VODKA build newer than Mist Launcher's lists gets a note saying so in the Game settings tab.
+
+## 0.1.4
+
+- **Discord status**: with the [GTA VI Rich Presence](https://github.com/michaelpopi1/GTA-VI-Rich-Presence) mod in a build, its helper now starts and ends with the game. See [docs/MODS.md](docs/MODS.md#discord-status).
+
 ## 0.1.3
 
 - Fixed: after updating a build that came from a release download, the line under its name still showed the old version. Labels left wrong by earlier versions are corrected at the next start; a `BUILD.txt` you wrote yourself stays as it is.
